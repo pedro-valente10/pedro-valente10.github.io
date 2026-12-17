@@ -1,0 +1,26 @@
+:root {
+  --color-primary: #fe1621;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+/* A landing page do threeui ocupa a viewport inteira.
+   Precisa de altura definida (não só min-height), senão o canvas fica com 0px. */
+.shader-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.shader-frame > * {
+  width: 100%;
+  height: 100%;
+}

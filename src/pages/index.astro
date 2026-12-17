@@ -1,0 +1,36 @@
+---
+import { MengToSketchbookLandingPage } from "@designcodeio/threeui";
+import "@designcodeio/threeui/style.css";
+
+import "../styles/reset.css";
+import "../styles/typography.css";
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Portfólio de Pedro Valente, estudante de Ciência da Computação na PUC-Rio e desenvolvedor full-stack interessado em IA, cibersegurança e engenharia de software."
+    />
+    <title>Pedro Valente</title>
+  </head>
+  <body>
+    <main class="shader-frame">
+      <MengToSketchbookLandingPage
+        client:only="react"
+        headingFont="instrument-serif"
+        bodyFont="newsreader"
+        headingWeight="400"
+        bodyWeight="400"
+        primaryColor="#fe1621"
+        headingSize={34}
+        bodySize={20}
+        headingLetterSpacing={0.01}
+      />
+    </main>
+  </body>
+</html>

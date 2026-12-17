@@ -1,0 +1,26 @@
+/*
+ * Tipografia base do site. O componente Sketchbook aplica as próprias fontes
+ * (instrument-serif / newsreader) via props; estas são só o fallback da página.
+ */
+:root {
+  --font-heading: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
