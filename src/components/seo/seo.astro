@@ -1,0 +1,20 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Pedro Valente",
+  description = "Portfólio de Pedro Valente, desenvolvedor full-stack com interesse em IA, cibersegurança e engenharia de software.",
+} = Astro.props;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="theme-color" content="#05060A" />
+
+<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+<link rel="alternate icon" type="image/png" href="/icons/favicon-32.png" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<script is:inline src="/icons/favicon-animado.js" defer></script>
