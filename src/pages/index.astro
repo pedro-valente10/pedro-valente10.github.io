@@ -1,24 +1,4 @@
 ---
-import { MengToSketchbookLandingPage } from "@designcodeio/threeui";
-import "@designcodeio/threeui/style.css";
-import MainLayout from "../layouts/mainLayout.astro";
+// A home ainda será desenhada. Por enquanto, leva ao portfólio.
+return Astro.redirect("/portfolio/");
 ---
-
-<MainLayout
-  title="Pedro Valente"
-  description="Portfólio de Pedro Valente, estudante de Ciência da Computação na PUC-Rio e desenvolvedor full-stack interessado em IA, cibersegurança e engenharia de software."
->
-  <main class="shader-frame">
-    <MengToSketchbookLandingPage
-      client:only="react"
-      headingFont="instrument-serif"
-      bodyFont="newsreader"
-      headingWeight="400"
-      bodyWeight="400"
-      primaryColor="#fe1621"
-      headingSize={34}
-      bodySize={20}
-      headingLetterSpacing={0.01}
-    />
-  </main>
-</MainLayout>

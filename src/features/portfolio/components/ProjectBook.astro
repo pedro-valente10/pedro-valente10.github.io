@@ -1,0 +1,104 @@
+---
+import "../styles/book.css";
+
+interface BookProject {
+  slug: string;
+  title: string;
+  category: string;
+  mood: string;
+  href: string;
+  /** URL da página dupla (imagem já otimizada). */
+  image: string;
+}
+
+interface Props {
+  projects: BookProject[];
+}
+
+const { projects } = Astro.props;
+const first = projects[0];
+---
+
+<div data-project-book data-pages={JSON.stringify(projects)}>
+  <section class="book-hero" aria-labelledby="pb-title">
+    <header class="pb-header">
+      <p class="pb-kicker font-pixel">Pedro Valente · Portfólio</p>
+      <h1 id="pb-title" class="pb-title">Projetos</h1>
+    </header>
+
+    <div class="sb-wrap" id="sbWrap" data-mood={first?.mood}>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="sb-mblur-1"><feGaussianBlur stdDeviation="5 0"></feGaussianBlur></filter>
+        <filter id="sb-mblur-2"><feGaussianBlur stdDeviation="14 0"></feGaussianBlur></filter>
+      </svg>
+
+      <div class="sb-stage" id="sbStage">
+        <button type="button" class="sb-arrow left" id="sbLeft" aria-label="página anterior">
+          <svg viewBox="0 0 14 44" width="14" height="44" fill="none" aria-hidden="true"><polyline points="11,3 3,22 11,41" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        </button>
+
+        <div class="sb-3d" id="sb3d">
+          <div class="sb-tilt" id="sbTilt">
+            <div class="sb-cast ambient" aria-hidden="true"></div>
+            <div class="sb-cast contact" aria-hidden="true"></div>
+            <div class="sb-cast hair" aria-hidden="true"></div>
+            <div class="sb-book" id="sbBook">
+              <!-- Sem JavaScript, a primeira página aparece parada; o script a substitui. -->
+              {first && <div class="sb-full"><img src={first.image} alt={first.title} draggable="false" /></div>}
+            </div>
+          </div>
+          <div class="zoomwrap" id="zoomWrap" aria-hidden="true"><div class="zoominner" id="zoomInner"></div></div>
+          <div class="loupe" id="loupe"><span class="grip"></span><span class="ring"><span class="lens" id="loupeLens"><span class="mag" id="loupeMag"></span></span></span></div>
+        </div>
+
+        <button type="button" class="sb-arrow right" id="sbRight" aria-label="próxima página">
+          <svg viewBox="0 0 14 44" width="14" height="44" fill="none" aria-hidden="true"><polyline points="3,3 11,22 3,41" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="sb-captions" id="sbCaptions"></div>
+      <a class="sb-open" id="sbOpen" href={first?.href ?? "#"}>Ver projeto</a>
+
+      <div class="sb-tools" role="group" aria-label="controles de visualização">
+        <button type="button" class="tool" id="zOut" aria-label="diminuir zoom"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17 17M6 8.6h5.2"></path></svg></button>
+        <span class="zoom-read" id="zRead">100%</span>
+        <button type="button" class="tool" id="zIn" aria-label="aumentar zoom"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17 17M6 8.6h5.2M8.6 6v5.2"></path></svg></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button type="button" class="tool" id="loupeBtn" aria-label="lupa" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17.4 17.4"></path></svg></button>
+      </div>
+      <p class="sb-hint" id="sbHint">Arraste a página para virar · Arraste a lupa sobre ela</p>
+    </div>
+
+    <button type="button" class="hero-down" id="heroDown" aria-label="ir para a lista de projetos">
+      <svg viewBox="0 0 44 22" width="34" height="17" fill="none" aria-hidden="true">
+        <polyline points="3,3 22,11 41,3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <polyline points="3,11 22,19 41,11" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+    </button>
+  </section>
+
+  <section id="projetos" class="pb-index" aria-labelledby="pb-index-title">
+    <h2 id="pb-index-title" class="pb-index-title">Todos os projetos</h2>
+    <ol class="pb-list">
+      {
+        projects.map((p, i) => (
+          <li class="pb-plate" data-plate data-mood={p.mood} aria-current={i === 0 ? "true" : "false"}>
+            <span class="pb-n font-pixel">{String(i + 1).padStart(2, "0")}</span>
+            <button type="button" class="pb-t" data-goto={i}>{p.title}</button>
+            <span class="pb-p">{p.category}</span>
+            <a class="pb-go" href={p.href}>Ver projeto</a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</div>
+
+<script>
+  import { initProjectBook } from "../scripts/project-book";
+
+  const root = document.querySelector<HTMLElement>("[data-project-book]");
+  if (root) {
+    initProjectBook(root);
+  }
+</script>

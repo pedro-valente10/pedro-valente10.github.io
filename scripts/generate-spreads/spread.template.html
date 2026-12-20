@@ -1,0 +1,188 @@
+<!doctype html>
+<!--
+  Modelo da página dupla do livro do portfólio (1760 x 1240, fundo transparente).
+  É fotografado por generate-spreads.mjs, uma imagem por projeto.
+  A geometria precisa bater com o motor do livro (project-book.ts):
+  o papel ocupa x 5,1% a 94,9% e y 21,8% a 78,2% da imagem; a lombada fica no centro.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>spread</title>
+    <style>
+      @font-face {
+        font-family: "Press Start 2P";
+        src: url("../../node_modules/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Pixelify Sans";
+        font-weight: 400 700;
+        src: url("../../node_modules/@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2") format("woff2");
+      }
+
+      :root {
+        --black: #05060a;
+        --navy: #0f1530;
+        --navy-2: #161d42;
+        --line: #2a3050;
+        --white: #e6edf7;
+        --gray: #9aa4b2;
+        --a1: #22d3ee;
+        --a2: #8b5cf6;
+        --pixel: "Pixelify Sans", "Courier New", monospace;
+        --label: "Press Start 2P", "Courier New", monospace;
+      }
+
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1760px; height: 1240px; background: transparent; overflow: hidden; }
+
+      #book { position: absolute; left: 90px; top: 270px; width: 1580px; height: 700px; background: var(--line); }
+      #sheet { position: absolute; inset: 6px; background: var(--navy); overflow: hidden; }
+      .page { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
+      .page.left { left: 0; }
+      .page.right { left: 50%; }
+
+      /* folhas empilhadas sob o livro, para dar espessura */
+      .stack { position: absolute; left: 24px; right: 24px; height: 6px; background: var(--navy-2); }
+      .stack.s1 { top: 706px; }
+      .stack.s2 { top: 716px; left: 44px; right: 44px; background: var(--line); opacity: 0.7; }
+
+      /* sombra da lombada */
+      .crease { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; pointer-events: none; }
+      .crease::before, .crease::after { content: ""; position: absolute; top: 0; bottom: 0; width: 90px; }
+      .crease::before { right: 0; background: linear-gradient(270deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
+      .crease::after { left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)); }
+      .crease i { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: rgba(0, 0, 0, 0.8); }
+
+      /* ---- página esquerda ---- */
+      .stars i { position: absolute; background: var(--white); }
+      .ticket {
+        position: absolute; left: 50%; top: 50%; width: 470px; height: 330px;
+        transform: translate(-50%, -54%);
+        display: grid; place-items: center; padding: 36px;
+        background: var(--white);
+        box-shadow: 0 0 0 8px var(--a1), 16px 16px 0 8px rgba(0, 0, 0, 0.4);
+      }
+      .ticket img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: auto; }
+      .tag-left { position: absolute; left: 52px; top: 40px; font: 14px/1 var(--label); color: var(--gray); text-transform: uppercase; }
+      .sheet-no { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font: 16px/1 var(--label); color: var(--a1); text-transform: uppercase; }
+
+      /* ---- página direita ---- */
+      .right-body { position: absolute; inset: 64px 70px 56px 90px; display: flex; flex-direction: column; }
+      .kicker { font: 16px/1.6 var(--label); color: var(--a1); text-transform: uppercase; }
+      .title { margin-top: 26px; font: 700 88px/1 var(--pixel); color: var(--white); letter-spacing: 0.01em; overflow-wrap: anywhere; }
+      .title.long { font-size: 64px; }
+      .rule {
+        margin: 34px 0 30px; height: 12px; width: 100%;
+        background: repeating-linear-gradient(90deg, var(--a1) 0 12px, transparent 12px 24px, var(--a2) 24px 36px, transparent 36px 48px);
+        opacity: 0.9;
+      }
+      .meta { display: grid; grid-template-columns: auto auto; gap: 26px 56px; justify-content: start; }
+      .meta dt { font: 12px/1.6 var(--label); color: var(--gray); text-transform: uppercase; }
+      .meta dd { margin-top: 10px; font: 500 38px/1.1 var(--pixel); color: var(--white); }
+      .big-no {
+        position: absolute; right: -4px; bottom: -8px;
+        font: 84px/1 var(--label); color: var(--a2); opacity: 0.28;
+      }
+      .byline { margin-top: auto; font: 12px/1.6 var(--label); color: var(--gray); text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div id="book">
+      <div class="stack s1"></div>
+      <div class="stack s2"></div>
+      <div id="sheet">
+        <section class="page left">
+          <div class="stars" id="stars"></div>
+          <p class="tag-left" id="tagLeft">Projeto</p>
+          <div class="ticket"><img id="logo" alt="" /></div>
+          <p class="sheet-no" id="sheetNo"></p>
+        </section>
+        <section class="page right">
+          <div class="right-body">
+            <p class="kicker" id="kicker"></p>
+            <h2 class="title" id="title"></h2>
+            <div class="rule"></div>
+            <dl class="meta">
+              <div><dt>Ano</dt><dd id="year"></dd></div>
+              <div><dt>Situação</dt><dd id="status"></dd></div>
+            </dl>
+            <p class="byline">Pedro Valente · Portfólio</p>
+            <p class="big-no" id="bigNo"></p>
+          </div>
+        </section>
+        <div class="crease"><i></i></div>
+      </div>
+    </div>
+
+    <script>
+      const MOODS = {
+        space: { a1: "#22d3ee", a2: "#8b5cf6" },
+        cinema: { a1: "#f59e0b", a2: "#dc2626" },
+        arcade: { a1: "#39ff14", a2: "#ff2e97" },
+        rock: { a1: "#ff2e97", a2: "#8b5cf6" },
+      };
+
+      /* contorno com cantos "em degrau", no estilo de moldura de jogo retrô */
+      function notch(w, h, s) {
+        const p = [
+          [0, 3 * s], [s, 3 * s], [s, 2 * s], [2 * s, 2 * s], [2 * s, s], [3 * s, s], [3 * s, 0],
+          [w - 3 * s, 0], [w - 3 * s, s], [w - 2 * s, s], [w - 2 * s, 2 * s], [w - s, 2 * s], [w - s, 3 * s], [w, 3 * s],
+          [w, h - 3 * s], [w - s, h - 3 * s], [w - s, h - 2 * s], [w - 2 * s, h - 2 * s], [w - 2 * s, h - s], [w - 3 * s, h - s], [w - 3 * s, h],
+          [3 * s, h], [3 * s, h - s], [2 * s, h - s], [2 * s, h - 2 * s], [s, h - 2 * s], [s, h - 3 * s], [0, h - 3 * s],
+        ];
+        return "polygon(" + p.map(([x, y]) => x + "px " + y + "px").join(",") + ")";
+      }
+
+      function mulberry32(a) {
+        return function () {
+          a |= 0; a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /* chamada pelo gerador com os dados de um projeto */
+      window.renderSpread = async function (d) {
+        const m = MOODS[d.mood] || MOODS.space;
+        document.documentElement.style.setProperty("--a1", m.a1);
+        document.documentElement.style.setProperty("--a2", m.a2);
+
+        document.getElementById("book").style.clipPath = notch(1580, 700, 8);
+        document.getElementById("sheet").style.clipPath = notch(1568, 688, 8);
+
+        /* céu estrelado determinístico: o mesmo projeto gera sempre a mesma página */
+        let seed = 0;
+        for (const ch of d.slug) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+        const rnd = mulberry32(seed);
+        const stars = document.getElementById("stars");
+        const colors = ["#e6edf7", "#e6edf7", m.a1, m.a2];
+        for (let i = 0; i < 70; i++) {
+          const s = document.createElement("i");
+          const size = [4, 4, 4, 6, 8][Math.floor(rnd() * 5)];
+          s.style.cssText =
+            "left:" + Math.floor(rnd() * 760) + "px;top:" + Math.floor(rnd() * 680) + "px;" +
+            "width:" + size + "px;height:" + size + "px;background:" + colors[Math.floor(rnd() * colors.length)] + ";" +
+            "opacity:" + (0.25 + rnd() * 0.6).toFixed(2);
+          stars.appendChild(s);
+        }
+
+        const pad = (n) => String(n).padStart(2, "0");
+        document.getElementById("sheetNo").textContent = "Folha " + pad(d.index) + " / " + pad(d.total);
+        document.getElementById("bigNo").textContent = pad(d.index);
+        document.getElementById("kicker").textContent = d.category;
+        const t = document.getElementById("title");
+        t.textContent = d.title;
+        if (d.title.length > 12) t.classList.add("long");
+        document.getElementById("year").textContent = d.year;
+        document.getElementById("status").textContent = d.status === "completed" ? "Concluído" : "Em andamento";
+
+        const img = document.getElementById("logo");
+        img.src = d.logo;
+        await img.decode();
+        await document.fonts.ready;
+      };
+    </script>
+  </body>
+</html>
