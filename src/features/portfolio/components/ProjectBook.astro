@@ -22,8 +22,8 @@ const first = projects[0];
 <div data-project-book data-pages={JSON.stringify(projects)}>
   <section class="book-hero" aria-labelledby="pb-title">
     <header class="pb-header">
-      <p class="pb-kicker font-pixel">Pedro Valente · Portfólio</p>
-      <h1 id="pb-title" class="pb-title">Projetos</h1>
+      <p class="pb-kicker font-pixel">Pedro Valente · Portfolio</p>
+      <h1 id="pb-title" class="pb-title">Projects</h1>
     </header>
 
     <div class="sb-wrap" id="sbWrap" data-mood={first?.mood}>
@@ -33,7 +33,7 @@ const first = projects[0];
       </svg>
 
       <div class="sb-stage" id="sbStage">
-        <button type="button" class="sb-arrow left" id="sbLeft" aria-label="página anterior">
+        <button type="button" class="sb-arrow left" id="sbLeft" aria-label="previous page">
           <svg viewBox="0 0 14 44" width="14" height="44" fill="none" aria-hidden="true"><polyline points="11,3 3,22 11,41" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
         </button>
 
@@ -51,25 +51,25 @@ const first = projects[0];
           <div class="loupe" id="loupe"><span class="grip"></span><span class="ring"><span class="lens" id="loupeLens"><span class="mag" id="loupeMag"></span></span></span></div>
         </div>
 
-        <button type="button" class="sb-arrow right" id="sbRight" aria-label="próxima página">
+        <button type="button" class="sb-arrow right" id="sbRight" aria-label="next page">
           <svg viewBox="0 0 14 44" width="14" height="44" fill="none" aria-hidden="true"><polyline points="3,3 11,22 3,41" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
         </button>
       </div>
 
       <div class="sb-captions" id="sbCaptions"></div>
-      <a class="sb-open" id="sbOpen" href={first?.href ?? "#"}>Ver projeto</a>
+      <a class="sb-open" id="sbOpen" href={first?.href ?? "#"}>View project</a>
 
-      <div class="sb-tools" role="group" aria-label="controles de visualização">
-        <button type="button" class="tool" id="zOut" aria-label="diminuir zoom"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17 17M6 8.6h5.2"></path></svg></button>
+      <div class="sb-tools" role="group" aria-label="view controls">
+        <button type="button" class="tool" id="zOut" aria-label="zoom out"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17 17M6 8.6h5.2"></path></svg></button>
         <span class="zoom-read" id="zRead">100%</span>
-        <button type="button" class="tool" id="zIn" aria-label="aumentar zoom"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17 17M6 8.6h5.2M8.6 6v5.2"></path></svg></button>
+        <button type="button" class="tool" id="zIn" aria-label="zoom in"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17 17M6 8.6h5.2M8.6 6v5.2"></path></svg></button>
         <span class="tool-sep" aria-hidden="true"></span>
-        <button type="button" class="tool" id="loupeBtn" aria-label="lupa" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17.4 17.4"></path></svg></button>
+        <button type="button" class="tool" id="loupeBtn" aria-label="magnifier" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17.4 17.4"></path></svg></button>
       </div>
-      <p class="sb-hint" id="sbHint">Arraste a página para virar · Arraste a lupa sobre ela</p>
+      <p class="sb-hint" id="sbHint">Drag the page to turn it · Drag the magnifier over it</p>
     </div>
 
-    <button type="button" class="hero-down" id="heroDown" aria-label="ir para a lista de projetos">
+    <button type="button" class="hero-down" id="heroDown" aria-label="go to the project list">
       <svg viewBox="0 0 44 22" width="34" height="17" fill="none" aria-hidden="true">
         <polyline points="3,3 22,11 41,3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></polyline>
         <polyline points="3,11 22,19 41,11" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"></polyline>
@@ -77,8 +77,8 @@ const first = projects[0];
     </button>
   </section>
 
-  <section id="projetos" class="pb-index" aria-labelledby="pb-index-title">
-    <h2 id="pb-index-title" class="pb-index-title">Todos os projetos</h2>
+  <section id="projects" class="pb-index" aria-labelledby="pb-index-title">
+    <h2 id="pb-index-title" class="pb-index-title">All projects</h2>
     <ol class="pb-list">
       {
         projects.map((p, i) => (
@@ -86,7 +86,7 @@ const first = projects[0];
             <span class="pb-n font-pixel">{String(i + 1).padStart(2, "0")}</span>
             <button type="button" class="pb-t" data-goto={i}>{p.title}</button>
             <span class="pb-p">{p.category}</span>
-            <a class="pb-go" href={p.href}>Ver projeto</a>
+            <a class="pb-go" href={p.href}>View project</a>
           </li>
         ))
       }

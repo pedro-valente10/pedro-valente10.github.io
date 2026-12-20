@@ -1,40 +1,40 @@
 ---
 title: "Aliança Consulting"
-description: "Projeto de IA para a Aliança Consulting. Descrição provisória: substitua por um resumo curto do projeto."
+description: "AI project for Aliança Consulting. Placeholder description: replace with a short summary of the project."
 publishDate: 2026-12-20
-category: "Inteligência artificial"
+category: "Artificial intelligence"
 featured: true
 status: "in-progress"
 technologies:
-  - A definir
+  - TBD
 logo: ../../assets/images/alianca-consulting-logo.svg
 spread: ../../assets/projects/alianca-ai/spread.png
 mood: rock
 order: 2
 ---
 
-> Conteúdo provisório. Reescreva cada seção seguindo o `docs/CONTENT_GUIDE.md`.
+> Placeholder content. Rewrite each section following `docs/CONTENT_GUIDE.md`.
 
-## Visão geral
+## Overview
 
-Apresente o projeto e explique o objetivo principal.
+Introduce the project and explain its main goal.
 
-## Problema
+## Problem
 
-Descreva o problema ou a oportunidade que motivou o desenvolvimento.
+Describe the problem or opportunity that motivated the project.
 
-## Solução
+## Solution
 
-Explique a solução proposta e suas funcionalidades principais.
+Explain the proposed solution and its main features.
 
-## Arquitetura
+## Architecture
 
-Descreva a arquitetura, as tecnologias e as decisões técnicas importantes.
+Describe the architecture, the technologies and the key technical decisions.
 
-## Implementação
+## Implementation
 
-Explique o processo de implementação e os desafios de engenharia.
+Explain the implementation process and the engineering challenges.
 
-## Resultados
+## Results
 
-Apresente o resultado final e os aprendizados.
+Present the final outcome and what was learned.

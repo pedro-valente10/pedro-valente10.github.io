@@ -5,7 +5,7 @@
   A geometria precisa bater com o motor do livro (project-book.ts):
   o papel ocupa x 5,1% a 94,9% e y 21,8% a 78,2% da imagem; a lombada fica no centro.
 -->
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>spread</title>
@@ -94,7 +94,7 @@
       <div id="sheet">
         <section class="page left">
           <div class="stars" id="stars"></div>
-          <p class="tag-left" id="tagLeft">Projeto</p>
+          <p class="tag-left" id="tagLeft">Project</p>
           <div class="ticket"><img id="logo" alt="" /></div>
           <p class="sheet-no" id="sheetNo"></p>
         </section>
@@ -104,10 +104,10 @@
             <h2 class="title" id="title"></h2>
             <div class="rule"></div>
             <dl class="meta">
-              <div><dt>Ano</dt><dd id="year"></dd></div>
-              <div><dt>Situação</dt><dd id="status"></dd></div>
+              <div><dt>Year</dt><dd id="year"></dd></div>
+              <div><dt>Status</dt><dd id="status"></dd></div>
             </dl>
-            <p class="byline">Pedro Valente · Portfólio</p>
+            <p class="byline">Pedro Valente · Portfolio</p>
             <p class="big-no" id="bigNo"></p>
           </div>
         </section>
@@ -169,14 +169,14 @@
         }
 
         const pad = (n) => String(n).padStart(2, "0");
-        document.getElementById("sheetNo").textContent = "Folha " + pad(d.index) + " / " + pad(d.total);
+        document.getElementById("sheetNo").textContent = "Sheet " + pad(d.index) + " / " + pad(d.total);
         document.getElementById("bigNo").textContent = pad(d.index);
         document.getElementById("kicker").textContent = d.category;
         const t = document.getElementById("title");
         t.textContent = d.title;
         if (d.title.length > 12) t.classList.add("long");
         document.getElementById("year").textContent = d.year;
-        document.getElementById("status").textContent = d.status === "completed" ? "Concluído" : "Em andamento";
+        document.getElementById("status").textContent = d.status === "completed" ? "Completed" : "In progress";
 
         const img = document.getElementById("logo");
         img.src = d.logo;

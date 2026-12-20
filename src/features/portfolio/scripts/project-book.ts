@@ -167,8 +167,8 @@ export function initProjectBook(root: HTMLElement): void {
     const b = el("button", "sb-zone sb-next");
     a.type = "button";
     b.type = "button";
-    a.setAttribute("aria-label", "página anterior");
-    b.setAttribute("aria-label", "próxima página");
+    a.setAttribute("aria-label", "previous page");
+    b.setAttribute("aria-label", "next page");
     book.appendChild(a);
     book.appendChild(b);
     layout();
@@ -184,7 +184,7 @@ export function initProjectBook(root: HTMLElement): void {
     const cur = turn ? turn.to : idx;
     wrap.dataset.mood = PAGES[cur].mood;
     openLink.href = PAGES[cur].href;
-    openLink.setAttribute("aria-label", "Ver o projeto " + PAGES[cur].title);
+    openLink.setAttribute("aria-label", "View project " + PAGES[cur].title);
     if (turn) {
       capOut = el("p", "sb-caption live");
       capOut.textContent = PAGES[turn.from].title;
@@ -486,7 +486,7 @@ export function initProjectBook(root: HTMLElement): void {
     step(e.key === "ArrowRight" ? "next" : "prev");
   });
   q("heroDown").onclick = () => {
-    root.querySelector("#projetos")?.scrollIntoView({
+    root.querySelector("#projects")?.scrollIntoView({
       behavior: REDUCED ? "auto" : "smooth",
       block: "start",
     });
