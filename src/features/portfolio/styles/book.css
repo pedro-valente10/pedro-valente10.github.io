@@ -469,6 +469,12 @@
   white-space: nowrap;
 }
 
+.pb-go:hover,
+.pb-go:focus-visible {
+  /* mesma cor do tema do projeto, um pouco mais clara */
+  color: color-mix(in srgb, var(--color-primary) 60%, white);
+}
+
 @media (max-width: 640px) {
   .pb-plate {
     grid-template-columns: 2.4em minmax(0, 1fr);
