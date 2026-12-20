@@ -1,8 +1,8 @@
 ---
 title: "Ryth"
-description: "Corporate website for Ryth. Placeholder description: replace with a short summary of the project."
+description: "Database-Backed Web application"
 publishDate: 2026-12-20
-category: "Web application"
+category: "Full-stack Development"
 featured: true
 status: "completed"
 technologies:

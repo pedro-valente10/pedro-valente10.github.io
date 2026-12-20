@@ -1,6 +1,6 @@
 ---
 title: "Aliança Consulting"
-description: "AI project for Aliança Consulting. Placeholder description: replace with a short summary of the project."
+description: "AI News Curation Pipeline"
 publishDate: 2026-12-20
 category: "Artificial intelligence"
 featured: true
