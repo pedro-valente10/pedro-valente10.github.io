@@ -1,15 +1,27 @@
 /*
- * Tipografia base do site. O componente Sketchbook aplica as próprias fontes
- * (instrument-serif / newsreader) via props; estas são só o fallback da página.
+ * Tipografia da identidade A.
+ *  - heading: Pixelify Sans, pixel art mas legível em títulos grandes
+ *  - body:    Space Grotesk, limpa e técnica para o texto corrido
+ *  - pixel:   Press Start 2P, só para rótulos curtos (é larga e cansa em texto longo)
+ * As fontes são carregadas no MainLayout.astro (pacotes @fontsource).
+ * O componente Sketchbook aplica as próprias fontes via props; estas valem para o resto da página.
  */
 :root {
-  --font-heading: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-heading: "Pixelify Sans Variable", "Pixelify Sans", "Courier New", monospace;
+  --font-body: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-pixel: "Press Start 2P", "Courier New", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1.125rem;
+  --text-lg: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --text-xl: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  --text-2xl: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
 }
 
 body {
   font-family: var(--font-body);
-  font-size: 1.25rem;
+  font-size: var(--text-md);
   font-weight: 400;
 }
 
@@ -20,7 +32,46 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h3 {
+  font-size: var(--text-lg);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Rótulo pixel curto: use tamanhos múltiplos de 8px para ficar nítido */
+.font-pixel {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  line-height: 1.8;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+  text-rendering: optimizeSpeed;
+}
+
+.font-pixel--lg {
+  font-size: 0.75rem;
+}
+
+code,
+kbd,
+pre {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.9em;
 }

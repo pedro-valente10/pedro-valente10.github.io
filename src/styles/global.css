@@ -1,5 +1,50 @@
 :root {
-  --color-primary: #fe1621;
+  color-scheme: dark;
+
+  /* Paleta base */
+  --color-black: #05060a;
+  --color-navy: #0f1530;
+  --color-cyan: #22d3ee;
+  --color-violet: #8b5cf6;
+  --color-pink: #f472b6;
+  --color-white: #e6edf7;
+  --color-gray: #9aa4b2;
+  --color-line: #2a3050;
+
+  /* Acentos de clima por projeto */
+  --color-amber: #f59e0b;
+  --color-red: #dc2626;
+  --color-green: #39ff14;
+  --color-magenta: #ff2e97;
+
+  /* Papéis semânticos (use estes nos componentes) */
+  --color-bg: var(--color-black);
+  --color-surface: var(--color-navy);
+  --color-text: var(--color-white);
+  --color-muted: var(--color-gray);
+  --color-border: var(--color-line);
+  --color-primary: var(--color-cyan);
+  --color-secondary: var(--color-violet);
+  --color-accent: var(--color-pink);
+
+  /* Pixel art: bordas e sombras em degraus de 4px */
+  --pixel: 4px;
+}
+
+/* Clima por página/projeto: <section data-mood="cinema"> troca só o acento */
+[data-mood="cinema"] {
+  --color-primary: var(--color-amber);
+  --color-secondary: var(--color-red);
+}
+
+[data-mood="arcade"] {
+  --color-primary: var(--color-green);
+  --color-secondary: var(--color-magenta);
+}
+
+[data-mood="rock"] {
+  --color-primary: var(--color-magenta);
+  --color-secondary: var(--color-violet);
 }
 
 html,
@@ -7,6 +52,72 @@ body {
   width: 100%;
   height: 100%;
   margin: 0;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-black);
+}
+
+:focus-visible {
+  outline: var(--pixel) solid var(--color-primary);
+  outline-offset: var(--pixel);
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-accent);
+}
+
+/* Imagens em pixel art ficam nítidas, sem suavização */
+img[data-pixel],
+canvas[data-pixel] {
+  image-rendering: pixelated;
+}
+
+/* Caixa com borda em degrau, no estilo de janela de jogo retrô */
+.pixel-box {
+  background: var(--color-surface);
+  box-shadow:
+    0 calc(var(--pixel) * -1) 0 0 var(--color-border),
+    0 var(--pixel) 0 0 var(--color-border),
+    calc(var(--pixel) * -1) 0 0 0 var(--color-border),
+    var(--pixel) 0 0 0 var(--color-border);
+}
+
+/* Linhas de varredura de monitor CRT: use como overlay opcional */
+.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    rgb(0 0 0 / 0.18) 3px
+  );
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* A landing page do threeui ocupa a viewport inteira.
