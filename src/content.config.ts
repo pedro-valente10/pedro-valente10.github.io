@@ -25,8 +25,8 @@ const projects = defineCollection({
       logo: image(),
       /** Página aberta do livro, gerada por `npm run spreads`. */
       spread: image(),
-      /** Clima de cor da página: troca só o acento (ver global.css). */
-      mood: z.enum(["space", "cinema", "arcade", "rock"]).default("space"),
+      /** Clima de cor da página (ver global.css). Opcional: sem ele, as cores se revezam sozinhas (utils/book-order.mjs). */
+      mood: z.enum(["space", "cinema", "arcade", "rock"]).optional(),
       /** Ordem das páginas no livro (menor primeiro). */
       order: z.number().default(100),
     }),

@@ -9,8 +9,7 @@ technologies:
   - TBD
 logo: ../../assets/images/ryth-logo.svg
 spread: ../../assets/projects/ryth-website/spread.png
-mood: space
-order: 1
+order: 2
 ---
 
 > Placeholder content. Rewrite each section following `docs/CONTENT_GUIDE.md`.

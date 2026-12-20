@@ -9,7 +9,6 @@ technologies:
   - TBD
 logo: ../../assets/images/ejota-black-logo.svg
 spread: ../../assets/projects/ejota-website/spread.png
-mood: space
 order: 1
 ---
 

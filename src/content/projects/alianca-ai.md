@@ -9,8 +9,7 @@ technologies:
   - TBD
 logo: ../../assets/images/alianca-consulting-logo.svg
 spread: ../../assets/projects/alianca-ai/spread.png
-mood: rock
-order: 2
+order: 3
 ---
 
 > Placeholder content. Rewrite each section following `docs/CONTENT_GUIDE.md`.

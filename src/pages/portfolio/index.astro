@@ -3,21 +3,23 @@ import { getCollection } from "astro:content";
 import { getImage } from "astro:assets";
 
 import MainLayout from "../../layouts/mainLayout.astro";
+import { compareProjects, moodFor } from "../../features/portfolio/utils/book-order.mjs";
 import ProjectBook from "../../features/portfolio/components/ProjectBook.astro";
 
-// Ordem das páginas: campo `order` (menor primeiro); empate pela data mais recente.
-const entries = (await getCollection("projects")).sort(
-  (a, b) => a.data.order - b.data.order || b.data.publishDate.valueOf() - a.data.publishDate.valueOf(),
-);
+// Ordem e cores das páginas: ver utils/book-order.mjs (o gerador de spreads usa o mesmo código).
+const entries = (await getCollection("projects"))
+  .map((entry) => ({ entry, slug: entry.id, order: entry.data.order, time: entry.data.publishDate.valueOf() }))
+  .sort(compareProjects)
+  .map(({ entry }) => entry);
 
 const projects = await Promise.all(
-  entries.map(async (entry) => {
+  entries.map(async (entry, i) => {
     const spread = await getImage({ src: entry.data.spread, format: "webp", width: 1760, quality: 88 });
     return {
       slug: entry.id,
       title: entry.data.title,
       category: entry.data.category,
-      mood: entry.data.mood,
+      mood: moodFor(i, entry.data.mood),
       href: `/portfolio/${entry.id}/`,
       image: spread.src,
     };

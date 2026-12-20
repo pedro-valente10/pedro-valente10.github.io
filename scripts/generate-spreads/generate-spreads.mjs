@@ -21,6 +21,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { compareProjects, moodFor } from "../../src/features/portfolio/utils/book-order.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -73,7 +74,7 @@ async function loadProjects() {
       title: fm.title,
       category: fm.category,
       status: fm.status,
-      mood: fm.mood || "space",
+      mood: fm.mood || undefined,
       order: Number(fm.order ?? 100),
       year: String(new Date(fm.publishDate).getUTCFullYear()),
       time: new Date(fm.publishDate).valueOf(),
@@ -81,8 +82,9 @@ async function loadProjects() {
       out: path.resolve(projectsDir, fm.spread),
     });
   }
-  // mesma ordem do livro: `order` crescente, depois data mais recente
-  projects.sort((a, b) => a.order - b.order || b.time - a.time);
+  // mesma ordem e mesmas cores do livro (código compartilhado com a página /portfolio)
+  projects.sort(compareProjects);
+  projects.forEach((p, i) => (p.mood = moodFor(i, p.mood)));
   return projects;
 }
 
