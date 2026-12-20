@@ -2,9 +2,9 @@
 title: "Ryth"
 description: "Corporate website for Ryth. Placeholder description: replace with a short summary of the project."
 publishDate: 2026-12-20
-category: "Web development"
+category: "Web application"
 featured: true
-status: "in-progress"
+status: "completed"
 technologies:
   - TBD
 logo: ../../assets/images/ryth-logo.svg

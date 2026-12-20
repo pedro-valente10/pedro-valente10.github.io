@@ -4,7 +4,7 @@ description: "AI project for Aliança Consulting. Placeholder description: repla
 publishDate: 2026-12-20
 category: "Artificial intelligence"
 featured: true
-status: "in-progress"
+status: "completed"
 technologies:
   - TBD
 logo: ../../assets/images/alianca-consulting-logo.svg
