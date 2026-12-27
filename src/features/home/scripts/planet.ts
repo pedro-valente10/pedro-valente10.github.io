@@ -90,8 +90,19 @@ export function initPlanet(hero: HTMLElement): void {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const finishIntro = () => {
+    const wasIntro = hero.classList.contains("intro");
+
+    if (wasIntro) {
+      hero.classList.add("loader-exit");
+
+      window.setTimeout(() => {
+        hero.classList.remove("loader-exit");
+      }, 450);
+    }
+
     hero.classList.remove("intro");
     hero.classList.add("ready");
+
     document.documentElement.classList.remove("planet-loading");
   };
   if (!ctx) return finishIntro();
@@ -115,6 +126,7 @@ export function initPlanet(hero: HTMLElement): void {
   let globe = { x: 0, y: 0, r: 0 };
   let raf = 0;
   let visible = true;
+  let finishScheduled = false;
 
   /** Onde o planeta descansa: no canto direito (embaixo, no celular). */
   const corner = () =>
@@ -158,7 +170,13 @@ export function initPlanet(hero: HTMLElement): void {
       percent.textContent = `${Math.round(load * 100)}%`;
 
       // Inicia o deslocamento diretamente para a posição definitiva.
-      if (t >= INTRO.build) endIntro(now);
+      if (t >= INTRO.build && !finishScheduled) {
+        finishScheduled = true;
+
+        window.setTimeout(() => {
+          endIntro(performance.now());
+        }, 0);
+      }
       return;
     }
 
