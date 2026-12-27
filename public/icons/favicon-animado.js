@@ -24,12 +24,17 @@
     link.type = 'image/svg+xml';
     document.head.appendChild(link);
   }
+  // atualiza o ícone da aba e os planetas da página (navbar)
+  function show(frame) {
+    link.href = frame;
+    document.querySelectorAll('img[data-planet]').forEach(function (img) { img.src = frame; });
+  }
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    link.href = FRAMES[3];
+    show(FRAMES[3]);
     return;
   }
   var i = 0, timer = null;
-  function tick() { link.href = FRAMES[i]; i = (i + 1) % FRAMES.length; }
+  function tick() { show(FRAMES[i]); i = (i + 1) % FRAMES.length; }
   function start() { if (!timer) { tick(); timer = setInterval(tick, INTERVAL); } }
   function stop() { clearInterval(timer); timer = null; }
   document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });

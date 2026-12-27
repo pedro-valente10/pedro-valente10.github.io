@@ -29,6 +29,9 @@
 
   /* Pixel art: bordas e sombras em degraus de 4px */
   --pixel: 4px;
+
+  /* Altura da navbar (o hero do portfólio desconta esse valor) */
+  --header-height: 64px;
 }
 
 /* Clima por página/projeto: <section data-mood="cinema"> troca só o acento */

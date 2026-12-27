@@ -1,0 +1,78 @@
+---
+import { navigation } from "../../data/navigation";
+
+// Caminho da página atual, para destacar o link certo.
+const path = Astro.url.pathname;
+---
+
+<header class="header">
+  <a class="brand" href="/">
+    {/* o favicon-animado.js troca os quadros desta imagem */}
+    <img data-planet src="/icons/favicon.svg" alt="" width="36" height="36" />
+    Pedro Valente
+  </a>
+
+  <nav aria-label="Main">
+    <ul>
+      {
+        navigation.map((item) => (
+          <li>
+            {item.ready ? (
+              <a href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            ) : (
+              <span>{item.label}</span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--header-height);
+    padding: 12px 24px;
+    border-bottom: var(--pixel) solid var(--color-border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-heading);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  nav a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current="page"] {
+    color: var(--color-primary);
+  }
+
+  nav span {
+    color: var(--color-muted);
+    opacity: 0.5;
+  }
+</style>

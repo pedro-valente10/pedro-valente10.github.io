@@ -6,6 +6,9 @@ import "../styles/reset.css";
 import "../styles/typography.css";
 import "../styles/global.css";
 import Seo from "../components/seo/seo.astro";
+import Header from "../components/navigation/Header.astro";
+import Footer from "../components/navigation/Footer.astro";
+import StarField from "../components/ui/StarField.astro";
 
 interface Props {
   title?: string;
@@ -23,6 +26,11 @@ const { title, description } = Astro.props;
     <Seo title={title} description={description} />
   </head>
   <body>
-    <slot />
+    <StarField />
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
   </body>
 </html>
