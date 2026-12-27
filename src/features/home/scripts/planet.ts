@@ -21,7 +21,7 @@ const ROUTES: { to: LatLon; color: string }[] = [
   { to: [-33.9, 18.4], color: GREEN },
   { to: [37.8, -122.4], color: VIOLET },
 ];
-const INTRO = { build: 2600, drift: 800, fly: 1500 }; // duração em ms
+const INTRO = { build: 2600, drift: 0, fly: 1500 }; // duração em ms
 
 const toVec = ([lat, lon]: LatLon): Vec => [
   Math.cos(lat * RAD) * Math.sin(lon * RAD),
@@ -144,31 +144,42 @@ export function initPlanet(hero: HTMLElement): void {
     phase = "idle";
   }
 
+
   function place(now: number) {
     if (phase === "intro") {
       const t = now - started;
       const c = center();
-      const d = ease(clamp((t - INTRO.build) / INTRO.drift));
-      // recua para o lado antes de voar para o canto
-      globe = { x: c.x - d * w * 0.12, y: c.y - Math.sin(d * Math.PI) * h * 0.05, r: c.r * (1 - d * 0.12) };
+
+      // Mantém o globo centralizado durante todo o carregamento.
+      globe = c;
+
       const load = clamp(t / INTRO.build);
       bar.style.transform = `scaleX(${load})`;
       percent.textContent = `${Math.round(load * 100)}%`;
-      if (t > INTRO.build + INTRO.drift) endIntro(now);
+
+      // Inicia o deslocamento diretamente para a posição definitiva.
+      if (t >= INTRO.build) endIntro(now);
       return;
     }
+
     const end = corner();
+
     if (flight) {
       const k = clamp((now - flight.at) / INTRO.fly);
       const e = ease(k);
+
       globe = {
         x: mix(flight.x, end.x, e),
-        y: mix(flight.y, end.y, e) - Math.sin(Math.PI * e) * h * 0.16, // trajetória em arco
+        y: mix(flight.y, end.y, e) - Math.sin(Math.PI * e) * h * 0.16,
         r: mix(flight.r, end.r, e),
       };
+
       if (k >= 1) flight = null;
-    } else globe = end;
+    } else {
+      globe = end;
+    }
   }
+
 
   /** Gira um ponto do planeta e projeta na tela. z > 0 = lado da frente. */
   function project(v: Vec, scale = 1) {

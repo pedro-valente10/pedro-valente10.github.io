@@ -1,0 +1,33 @@
+/* ---- entrada gradual da home ---- */
+
+.space,
+.header,
+.footer,
+.hero-floor,
+.hero-wires,
+.hero-hint {
+  opacity: 1;
+  transition: opacity 1.5s ease;
+}
+
+html.planet-loading :is(
+  .space,
+  .header,
+  .footer,
+  .hero-floor,
+  .hero-wires,
+  .hero-hint
+) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space,
+  .header,
+  .footer,
+  .hero-floor,
+  .hero-wires,
+  .hero-hint {
+    transition: none;
+  }
+}
