@@ -1,0 +1,64 @@
+---
+import "../styles/hero.css";
+
+const roles = ["FULL-STACK DEVELOPER", "AI ENTHUSIAST", "CYBERSECURITY", "SOFTWARE ENGINEERING"];
+---
+
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <script is:inline>
+    // Liga a abertura antes da primeira pintura, para o conteúdo não piscar.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.currentScript.parentElement.classList.add("intro");
+      document.documentElement.classList.add("planet-loading");
+      // segurança: se o script principal falhar, a página não fica presa na abertura
+      setTimeout(function () {
+        document.documentElement.classList.remove("planet-loading");
+        var hero = document.querySelector("[data-hero]");
+        if (hero) { hero.classList.remove("intro"); hero.classList.add("ready"); }
+      }, 8000);
+    }
+  </script>
+
+  <div class="hero-floor" aria-hidden="true"></div>
+
+  <svg class="hero-wires" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
+    <path style="--c: #22d3ee; --d: 7s" pathLength="1000" d="M0 120H220L280 180H520L560 140H1200"></path>
+    <path style="--c: #f472b6; --d: 9s" pathLength="1000" d="M0 560H140L200 500H460L520 560H760L840 640H1200"></path>
+    <path style="--c: #8b5cf6; --d: 11s" pathLength="1000" d="M1200 80H980L900 160V300L820 380H640L600 420V700"></path>
+    <path style="--c: #39ff14; --d: 13s" pathLength="1000" d="M80 700V620L150 550V380L90 320V0"></path>
+  </svg>
+
+  <canvas data-planet-canvas tabindex="0" role="img" aria-label="Interactive planet Earth. Drag or use the arrow keys to spin it."></canvas>
+
+  <div class="hero-content">
+    <p class="hero-kicker">▮ PLAYER 1 · COMPUTER SCIENCE @ PUC-RIO</p>
+    <h1 id="hero-title" class="hero-title">
+      <span data-text="PEDRO">PEDRO</span>
+      <span data-text="VALENTE">VALENTE</span>
+    </h1>
+    <ul class="hero-roles">
+      {roles.map((role, i) => <li style={`--i: ${i}`}>{role}</li>)}
+    </ul>
+    <p class="hero-text">Welcome to my planet. I build software and explore AI and security, one level at a time.</p>
+    <div class="hero-actions">
+      <a class="arcade primary" href="/portfolio/">▶ PRESS START</a>
+      <a class="arcade" href="https://github.com/pedro-valente10" target="_blank" rel="noopener noreferrer">GITHUB</a>
+    </div>
+  </div>
+
+  <p class="hero-hint" aria-hidden="true">DRAG THE PLANET · CLICK TO PING</p>
+
+  <div class="loader">
+    <p class="loader-title">LOADING PEDRO VALENTE'S PLANET</p>
+    <div class="loader-bar"><span data-progress></span></div>
+    <p class="loader-percent" data-percent aria-hidden="true">0%</p>
+    <button type="button" class="loader-skip" data-skip>SKIP ▸▸</button>
+  </div>
+</section>
+
+<script>
+  import { initPlanet } from "../scripts/planet";
+
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  if (hero) initPlanet(hero);
+</script>

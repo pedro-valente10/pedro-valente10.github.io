@@ -1,4 +1,8 @@
 ---
-// A home ainda será desenhada. Por enquanto, leva ao portfólio.
-return Astro.redirect("/portfolio/");
+import MainLayout from "../layouts/mainLayout.astro";
+import Hero from "../features/home/components/Hero.astro";
 ---
+
+<MainLayout title="Pedro Valente's Planet">
+  <Hero />
+</MainLayout>
