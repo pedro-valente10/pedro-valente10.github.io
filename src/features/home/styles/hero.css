@@ -253,6 +253,11 @@ html.planet-loading { overflow: hidden; }
   animation-delay: 0.5s;
 }
 
+/* chegando pelo salto: o conteúdo só entra quando a tela é liberada */
+html.warping .hero.ready .hero-content > * {
+  animation-play-state: paused;
+}
+
 @keyframes rise {
   from { opacity: 0; transform: translateY(24px); }
 }

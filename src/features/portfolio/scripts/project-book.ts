@@ -738,6 +738,9 @@ export function initProjectBook(root: HTMLElement): void {
     syncZoom();
     restLoupe();
     root.dataset.ready = "1";
-    setTimeout(startIntro, 220);
+    /* chegando pelo salto entre páginas, o folhear espera a tela ser liberada */
+    if (document.documentElement.classList.contains("warping")) {
+      addEventListener("warp:done", startIntro, { once: true });
+    } else setTimeout(startIntro, 220);
   })();
 }

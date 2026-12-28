@@ -1,0 +1,283 @@
+---
+/**
+ * Transição entre páginas: salto no hiperespaço com barra do próximo LEVEL.
+ * 1. Ao clicar num link, as estrelas esticam enquanto a próxima página é baixada.
+ * 2. A página nova abre já coberta, as estrelas desaceleram e o conteúdo aparece.
+ */
+import { navigation } from "../../data/navigation";
+
+// Home é o LEVEL 00; as demais seguem a ordem da navbar.
+const levels = Object.fromEntries(
+  navigation.map((item, i) => [item.href, { level: String(i).padStart(2, "0"), name: item.label }]),
+);
+---
+
+<div id="warp" data-levels={JSON.stringify(levels)} aria-hidden="true">
+  <canvas></canvas>
+  <div class="warp-hud">
+    <p class="warp-level"></p>
+    <p class="warp-name"></p>
+    <div class="warp-bar"><span></span></div>
+  </div>
+</div>
+
+{/* is:inline e logo depois do HTML: precisa rodar antes da primeira pintura da página nova */}
+<script is:inline>
+  (function () {
+    // ---- ajustes ----
+    var LEAVE = 1100; // duração da saída, em ms
+    var ARRIVE = 900; // duração da chegada, em ms
+    var MAX_WAIT = 5000; // internet lenta: não espera mais que isso
+    var KEY = "warp";
+
+    var root = document.documentElement;
+    var box = document.getElementById("warp");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var canvas = box.querySelector("canvas");
+    var ctx = canvas.getContext("2d");
+    var bar = box.querySelector(".warp-bar span");
+    var levels = JSON.parse(box.dataset.levels);
+    var mobile = matchMedia("(max-width: 720px)").matches;
+    var COLORS = ["#e6edf7", "#e6edf7", "#e6edf7", "#22d3ee", "#8b5cf6", "#f472b6"];
+    var stars = [];
+    var w = 0, h = 0, raf = 0, busy = false;
+
+    // sorteio com semente fixa: as duas páginas desenham as mesmas estrelas
+    var seed = 7;
+    function random() {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+    for (var i = 0; i < (mobile ? 170 : 340); i++) {
+      stars.push({ a: random() * Math.PI * 2, d: random(), s: 0.5 + random(), c: COLORS[Math.floor(random() * COLORS.length)] });
+    }
+
+    function resize() {
+      var ratio = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = w * ratio;
+      canvas.height = h * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function show(path) {
+      var info = levels[path];
+      box.querySelector(".warp-level").textContent = "LOADING LEVEL " + info.level;
+      box.querySelector(".warp-name").textContent = info.name;
+      root.classList.add("warping");
+      resize();
+    }
+
+    /** speed: 0 = estrelas paradas, 1 = velocidade da luz. travel: distância já percorrida. */
+    function draw(speed, travel) {
+      var cx = w / 2, cy = h / 2;
+      var max = Math.hypot(cx, cy);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = "round";
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        var d = (s.d + travel * s.s) % 1;
+        var head = d * d * max + 8;
+        var tail = head - (1 + speed * speed * d * max * 0.55);
+        var cos = Math.cos(s.a), sin = Math.sin(s.a);
+        ctx.strokeStyle = s.c;
+        ctx.globalAlpha = Math.min(1, 0.25 + d);
+        ctx.lineWidth = 0.8 + d * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + cos * Math.max(0, tail), cy + sin * Math.max(0, tail));
+        ctx.lineTo(cx + cos * head, cy + sin * head);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /** Chama step(tempo em ms) a cada quadro, até ela devolver true. */
+    function loop(step) {
+      var start = null;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function frame(now) {
+        if (start === null) start = now;
+        if (!step(now - start)) raf = requestAnimationFrame(frame);
+      });
+    }
+
+    // ---- saída ----
+
+    /** Baixa a próxima página e seus arquivos, avisando o progresso de 0 a 1. */
+    function preload(url, progress) {
+      return fetch(url)
+        .then(function (res) { return res.text(); })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var files = [];
+          doc.querySelectorAll('link[rel="stylesheet"], script[src], img[src]').forEach(function (el) {
+            files.push(el.getAttribute("href") || el.getAttribute("src"));
+          });
+          // páginas do livro do portfólio
+          var book = doc.querySelector("[data-pages]");
+          if (book) JSON.parse(book.dataset.pages).forEach(function (p) { files.push(p.image); });
+
+          var done = 0;
+          progress(0.2);
+          return Promise.all(files.map(function (file) {
+            return fetch(new URL(file, url))
+              .then(function (res) { return res.blob(); })
+              .catch(function () {})
+              .then(function () { progress(0.2 + (0.8 * ++done) / files.length); });
+          }));
+        });
+    }
+
+    function leave(url) {
+      busy = true;
+      var real = 0, loaded = false, travel = 0, last = 0;
+      var ready = function () { loaded = true; };
+      preload(url.href, function (p) { real = p; }).then(ready, ready);
+      show(url.pathname);
+
+      loop(function (t) {
+        var k = Math.min(1, t / LEAVE);
+        var speed = k * k;
+        travel += ((t - last) / 1000) * (0.03 + speed * 0.9);
+        last = t;
+        // o fundo escurece rápido, escondendo a página atual
+        box.style.setProperty("--fade", Math.min(1, k * 2.5));
+        // a barra vai até 70% aqui e termina na página nova
+        var p = Math.min(k, loaded ? 1 : real) * 0.7;
+        bar.style.transform = "scaleX(" + p + ")";
+        draw(speed, travel);
+        if ((k === 1 && loaded) || t > MAX_WAIT) {
+          try {
+            sessionStorage.setItem(KEY, JSON.stringify({ path: url.pathname, travel: travel, at: Date.now() }));
+          } catch (e) {}
+          location.assign(url.href);
+          return true;
+        }
+        return false;
+      });
+    }
+
+    // ---- chegada ----
+
+    function finish() {
+      cancelAnimationFrame(raf);
+      busy = false;
+      root.classList.remove("warping");
+      dispatchEvent(new Event("warp:done"));
+    }
+
+    function arrive(state) {
+      busy = true;
+      show(location.pathname);
+      box.style.setProperty("--fade", 1);
+      bar.style.transform = "scaleX(0.7)";
+      draw(1, state.travel);
+
+      var loaded = document.readyState === "complete";
+      addEventListener("load", function () { loaded = true; });
+      var travel = state.travel, last = 0, from = null;
+
+      loop(function (t) {
+        // só começa a frear quando a página terminou de carregar
+        if (from === null && (loaded || t > MAX_WAIT)) from = t;
+        var k = from === null ? 0 : Math.min(1, (t - from) / ARRIVE);
+        var speed = (1 - k) * (1 - k);
+        travel += ((t - last) / 1000) * (0.03 + speed * 0.9);
+        last = t;
+        bar.style.transform = "scaleX(" + (0.7 + 0.3 * Math.min(1, k * 2)) + ")";
+        box.style.setProperty("--fade", Math.min(1, (1 - k) * 2));
+        draw(speed, travel);
+        if (k === 1) finish();
+        return k === 1;
+      });
+    }
+
+    var state = null;
+    try {
+      state = JSON.parse(sessionStorage.getItem(KEY));
+      sessionStorage.removeItem(KEY);
+    } catch (e) {}
+    if (state && state.path === location.pathname && Date.now() - state.at < 10000) arrive(state);
+
+    addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest("a[href]");
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      var url = new URL(a.href);
+      // só anima a ida para outra página do site que aparece na navbar
+      if (url.origin !== location.origin || url.pathname === location.pathname || !levels[url.pathname]) return;
+      e.preventDefault();
+      if (!busy) leave(url);
+    });
+
+    // botão "voltar" do navegador: a página salva não pode reaparecer coberta
+    addEventListener("pageshow", function (e) { if (e.persisted) finish(); });
+  })();
+</script>
+
+<style is:global>
+  #warp {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    opacity: var(--fade, 0);
+    touch-action: none;
+  }
+
+  html.warping {
+    overflow: hidden;
+  }
+
+  html.warping #warp {
+    display: block;
+    background: var(--color-black);
+  }
+
+  #warp canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .warp-hud {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(8% + env(safe-area-inset-bottom));
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    font-family: var(--font-pixel);
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .warp-level {
+    font-size: 0.55rem;
+    color: var(--color-pink);
+  }
+
+  .warp-name {
+    font-size: 0.9rem;
+    color: var(--color-white);
+    text-shadow: 0 0 12px var(--color-cyan);
+  }
+
+  .warp-bar {
+    width: min(360px, 78vw);
+    height: 16px;
+    padding: 3px;
+    border: 2px solid var(--color-cyan);
+    box-shadow: 0 0 14px var(--color-cyan);
+  }
+
+  .warp-bar span {
+    display: block;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: repeating-linear-gradient(90deg, var(--color-pink) 0 10px, transparent 10px 14px);
+  }
+</style>

@@ -9,6 +9,7 @@ import Seo from "../components/seo/seo.astro";
 import Header from "../components/navigation/Header.astro";
 import Footer from "../components/navigation/Footer.astro";
 import StarField from "../components/ui/StarField.astro";
+import Warp from "../components/transition/Warp.astro";
 
 interface Props {
   title?: string;
@@ -26,6 +27,7 @@ const { title, description } = Astro.props;
     <Seo title={title} description={description} />
   </head>
   <body>
+    <Warp />
     <StarField />
     <Header />
     <main>

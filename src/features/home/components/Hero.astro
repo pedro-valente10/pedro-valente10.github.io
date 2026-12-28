@@ -13,7 +13,8 @@ const roles = [
 <section class="hero" data-hero aria-labelledby="hero-title">
   <script is:inline>
     // Liga a abertura antes da primeira pintura, para o conteúdo não piscar.
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // (quem chega pelo salto entre páginas não vê a abertura de novo)
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !document.documentElement.classList.contains("warping")) {
       document.currentScript.parentElement.classList.add("intro");
       document.documentElement.classList.add("planet-loading");
       // segurança: se o script principal falhar, a página não fica presa na abertura
