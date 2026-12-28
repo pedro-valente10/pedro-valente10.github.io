@@ -258,9 +258,8 @@ html.planet-loading { overflow: hidden; }
 }
 
 @media (max-width: 820px) {
-  .hero { min-height: max(880px, calc(100svh - var(--header-height))); }
-  .hero.intro { min-height: 0; }
-  .hero-content { align-content: start; }
+  /* o espaço de baixo é reservado para o planeta; planet.ts usa o mesmo valor */
+  .hero-content { align-content: start; padding-bottom: min(80vw, 400px); }
   .hero-hint { left: 0; right: 0; bottom: 6px; text-align: center; }
 }
 

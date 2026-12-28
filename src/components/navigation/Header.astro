@@ -18,7 +18,7 @@ const path = Astro.url.pathname;
         navigation.map((item) => (
           <li>
             {item.ready ? (
-              <a href={item.href} aria-current={path.startsWith(item.href) ? "page" : undefined}>
+              <a href={item.href} aria-current={(item.href === "/" ? path === "/" : path.startsWith(item.href)) ? "page" : undefined}>
                 {item.label}
               </a>
             ) : (
@@ -29,7 +29,52 @@ const path = Astro.url.pathname;
       }
     </ul>
   </nav>
+
+  {/* só aparece no celular */}
+  <button type="button" class="menu-open font-pixel" aria-haspopup="dialog" data-menu-open>Menu</button>
+
+  <dialog class="menu" aria-label="Menu" data-menu>
+    {/* method="dialog" fecha o menu sem precisar de JavaScript */}
+    <form method="dialog">
+      <button class="menu-close" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3" />
+        </svg>
+      </button>
+    </form>
+
+    <nav aria-label="Main">
+      <ul class="menu-list">
+        {
+          navigation.map((item) => (
+            <li>
+              {item.ready ? (
+                <a href={item.href} aria-current={(item.href === "/" ? path === "/" : path.startsWith(item.href)) ? "page" : undefined}>
+                  {item.label}
+                </a>
+              ) : (
+                <span>{item.label}</span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </dialog>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>("[data-menu]");
+  if (menu) {
+    document.querySelector("[data-menu-open]")?.addEventListener("click", () => menu.showModal());
+
+    // fecha ao escolher uma página (para não reaparecer aberto no botão "voltar")
+    menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.close()));
+
+    // fecha se a tela ficar larga (ex.: girar o aparelho)
+    matchMedia("(min-width: 721px)").addEventListener("change", (e) => e.matches && menu.close());
+  }
+</script>
 
 <style>
   .header {
@@ -74,5 +119,70 @@ const path = Astro.url.pathname;
   nav span {
     color: var(--color-muted);
     opacity: 0.5;
+  }
+
+  /* ---- menu do celular ---- */
+  .menu-open {
+    display: none;
+    min-height: 44px;
+    padding: 0 14px;
+    color: var(--color-primary);
+    background: transparent;
+    border: 2px solid currentColor;
+  }
+
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 12px 24px 32px;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 0;
+  }
+
+  .menu form {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .menu-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-primary);
+    background: transparent;
+    border: 0;
+  }
+
+  .menu .menu-list {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+  }
+
+  .menu-list :is(a, span) {
+    display: block;
+    padding: 10px 24px;
+  }
+
+  /* trava a rolagem da página enquanto o menu está aberto */
+  :global(html:has(dialog.menu[open])) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 720px) {
+    .header > nav {
+      display: none;
+    }
+
+    .menu-open {
+      display: block;
+    }
   }
 </style>

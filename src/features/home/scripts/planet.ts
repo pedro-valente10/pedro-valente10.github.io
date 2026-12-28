@@ -128,11 +128,12 @@ export function initPlanet(hero: HTMLElement): void {
   let visible = true;
   let finishScheduled = false;
 
-  /** Onde o planeta descansa: no canto direito (embaixo, no celular). */
-  const corner = () =>
-    w > 820
-      ? { x: w * 0.75, y: h * 0.53, r: Math.min(w * 0.235, h * 0.39) }
-      : { x: w * 0.64, y: h - Math.min(w * 0.4, h * 0.2) - 16, r: Math.min(w * 0.4, h * 0.2) };
+  /** Onde o planeta descansa: no canto direito (no celular, centralizado embaixo do texto). */
+  const corner = () => {
+    if (w > 820) return { x: w * 0.75, y: h * 0.53, r: Math.min(w * 0.235, h * 0.39) };
+    const space = Math.min(w * 0.8, 400); // igual ao padding-bottom de .hero-content no hero.css
+    return { x: w / 2, y: h - space / 2, r: Math.min(w * 0.3, 150) };
+  };
   const center = () => ({ x: w / 2, y: h * 0.42, r: Math.min(w, h) * 0.27 });
 
   function resize() {
