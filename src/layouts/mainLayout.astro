@@ -29,6 +29,7 @@ const { title, description } = Astro.props;
   <body>
     <Warp />
     <StarField />
+    <slot name="background" />
     <Header />
     <main>
       <slot />

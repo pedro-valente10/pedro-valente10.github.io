@@ -158,8 +158,8 @@
   padding: 0;
   list-style: none;
   font-size: clamp(0.65rem, 0.5rem + 0.6vw, 0.9rem);
-  color: var(--color-amber);
-  text-shadow: 0 0 10px var(--color-amber);
+  color: var(--color-cyan);
+  text-shadow: 0 0 10px var(--color-cyan);
 }
 
 .hero-roles li {
@@ -174,7 +174,14 @@
   25%, 100% { opacity: 0; transform: translateY(-8px); }
 }
 
-.hero-text { max-width: 40ch; color: var(--color-muted); }
+.hero-text {
+  max-width: 40ch;
+  color: var(--color-white);
+  text-shadow:
+    0 0 5px var(--color-white),
+    0 0 12px rgb(34 211 238 / 45%),
+    0 0 24px rgb(34 211 238 / 20%);
+}
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: 20px; }
 

@@ -61,14 +61,35 @@
 
   <template data-kind="satellite">
     <div class="ship satellite">
-      <svg viewBox="0 0 64 32">
-        <path d="M18 16H46M32 10V4" stroke="#94a3b8" stroke-width="2" />
-        <g fill="#1d4ed8" stroke="#93c5fd">
-          <path d="M2 9H20V23H2ZM44 9H62V23H44Z" />
-          <path d="M8 9V23M14 9V23M50 9V23M56 9V23" fill="none" />
+      <!-- cada <g> é um formato; o script sorteia um por passagem. --c = corpo, --p = painéis -->
+      <svg viewBox="0 0 64 40">
+        <g data-variant>
+          <path d="M18 20H46M32 14V8" stroke="#94a3b8" stroke-width="2" />
+          <path d="M2 13H20V27H2ZM44 13H62V27H44Z" fill="var(--p)" stroke="#e2e8f0" />
+          <path d="M8 13V27M14 13V27M50 13V27M56 13V27" stroke="#e2e8f0" stroke-width="0.8" />
+          <rect x="25" y="14" width="14" height="13" rx="2" fill="var(--c)" />
+          <circle class="beacon" cx="32" cy="7" r="2.5" fill="var(--c)" />
         </g>
-        <rect x="25" y="10" width="14" height="13" rx="2" fill="#d6b25e" />
-        <circle class="beacon" cx="32" cy="4" r="2.5" fill="var(--c)" />
+        <g data-variant>
+          <path d="M22 14L12 4M42 14L52 4M22 26L12 36M42 26L52 36" stroke="#cbd5e1" stroke-width="1.5" />
+          <circle cx="32" cy="20" r="11" fill="var(--c)" />
+          <path d="M21 20H43" stroke="#f1f5f9" stroke-width="1.5" />
+          <circle class="beacon" cx="32" cy="15" r="2.5" fill="#fff" />
+        </g>
+        <g data-variant>
+          <path d="M30 20H46" stroke="#94a3b8" stroke-width="2" />
+          <path d="M6 8Q22 20 6 32Q14 20 6 8Z" fill="#e2e8f0" />
+          <path d="M10 20H22" stroke="#94a3b8" stroke-width="1.5" />
+          <path d="M22 13H36V27H22Z" fill="var(--c)" />
+          <path d="M46 6H58V34H46Z" fill="var(--p)" stroke="#e2e8f0" />
+          <path d="M46 15H58M46 25H58" stroke="#e2e8f0" stroke-width="0.8" />
+        </g>
+        <g data-variant>
+          <path d="M32 2V38M8 20H56" stroke="#94a3b8" stroke-width="2" />
+          <path d="M26 2H38V12H26ZM26 28H38V38H26ZM8 14H18V26H8ZM46 14H56V26H46Z" fill="var(--p)" stroke="#e2e8f0" />
+          <path d="M32 12L40 20L32 28L24 20Z" fill="var(--c)" />
+          <circle class="beacon" cx="32" cy="20" r="2.5" fill="#fff" />
+        </g>
       </svg>
     </div>
   </template>
@@ -117,6 +138,10 @@
 
     el.style.width = `${rand(size[0], size[1]) * small}px`;
     el.style.setProperty("--c", pick(colors));
+    el.style.setProperty("--p", pick(colors));
+    const variants = el.querySelectorAll<SVGGElement>("[data-variant]");
+    const chosen = Math.floor(rand(0, variants.length));
+    variants.forEach((v, i) => (v.style.display = i === chosen ? "" : "none"));
     el.querySelector("[data-shape]")?.setAttribute("points", rockShape());
 
     const side = Math.floor(rand(0, 4));

@@ -1,0 +1,153 @@
+---
+// Luz solar flamejante no canto da tela e "neve" de flocos dourados/vermelhos pela tela.
+---
+
+<canvas class="sundust" data-sundust aria-hidden="true"></canvas>
+
+<script>
+  const NEAR = [180, 90];
+  const FAR = [160, 80];
+  const LIGHT = 0.55;
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-sundust]");
+  const ctx = canvas?.getContext("2d");
+
+  if (canvas && ctx) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Paleta mais flamejante: amarelo solar, laranja vivo e vermelho brasa
+    const colors = ["#fde047", "#facc15", "#f97316", "#ea580c", "#dc2626"];
+
+    let w = 0, h = 0;
+
+    type Flake = {
+      near: boolean;
+      x: number;
+      y: number;
+      r: number;
+      vx: number;
+      vy: number;
+      sway: number;
+      phase: number;
+      color: string;
+    };
+    let flakes: Flake[] = [];
+
+    const make = (near: boolean): Flake => ({
+      near,
+      // nascem dentro da faixa de 0 até 2/3 da tela
+      x: near ? Math.random() ** 1.8 * 0.35 : Math.random() * 0.66,
+      y: Math.random(),
+      r: Math.random() ** 1.8 * 2.6 + 0.6,
+      // vx POSITIVO para irem da esquerda para a direita
+      vx: Math.random() * 35 + 15,
+      // vy bem leve só para dar uma flutuação vertical
+      vy: (Math.random() - 0.5) * 8,
+      sway: Math.random() * 14 + 6,
+      phase: Math.random() * Math.PI * 2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    });
+
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = canvas!.clientWidth;
+      h = canvas!.clientHeight;
+      canvas!.width = w * dpr;
+      canvas!.height = h * dpr;
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const i = w <= 820 ? 1 : 0;
+      flakes = [
+        ...Array.from({ length: NEAR[i] }, () => make(true)),
+        ...Array.from({ length: FAR[i] }, () => make(false)),
+      ];
+      if (still) draw(0);
+    }
+
+    function draw(t: number) {
+      ctx!.clearRect(0, 0, w, h);
+      ctx!.globalCompositeOperation = "lighter";
+
+      // luz solar flamejante: espremida no centro da lateral esquerda
+      const pulse = 1 + Math.sin(t * 1.1) * 0.1;
+      ctx!.save();
+      ctx!.translate(-20, h / 2);
+      ctx!.scale(0.6, 0.5); // espreme contra a borda esquerda, alongando na vertical
+      const radius = Math.max(w, h) * 0.65;
+      const glow = ctx!.createRadialGradient(0, 0, 0, 0, 0, radius);
+      glow.addColorStop(0, `rgb(254 240 138 / ${LIGHT * pulse})`);          // amarelo quente
+      glow.addColorStop(0.22, `rgb(250 204 21 / ${LIGHT * 0.85 * pulse})`);  // amarelo vivo
+      glow.addColorStop(0.45, `rgb(249 115 22 / ${LIGHT * 0.65 * pulse})`);  // laranja agressivo
+      glow.addColorStop(0.7, `rgb(220 38 38 / ${LIGHT * 0.35 * pulse})`);    // vermelho fogo
+      glow.addColorStop(1, "rgb(220 38 38 / 0)");
+      ctx!.fillStyle = glow;
+      ctx!.fillRect(-radius, -radius, radius * 2, radius * 2);
+      ctx!.restore();
+
+
+      const wrap = (v: number, size: number) => ((v % size) + size) % size;
+      const maxDist = w * (2 / 3); // limite horizontal onde os flocos somem
+
+      for (const f of flakes) {
+        // deslocamento horizontal da esquerda para a direita com leve ondulação vertical
+        const x = wrap(f.x * maxDist + f.vx * t, maxDist);
+        const y = wrap(f.y * h + f.vy * t + Math.sin(t * 0.9 + f.phase) * f.sway, h);
+
+        // progresso de 0 (borda esquerda) até 1 (2/3 da tela)
+        const progress = x / maxDist;
+        // fade out suave até sumir completamente em 2/3 da tela
+        const fade = Math.max(0, 1 - progress ** 1.4);
+
+        const twinkle = 0.6 + 0.4 * Math.sin(t * 3 + f.phase);
+
+        ctx!.fillStyle = f.color;
+        ctx!.globalAlpha = twinkle * fade * 0.25; // halo flamejante
+        ctx!.beginPath();
+        ctx!.arc(x, y, f.r * 3.2, 0, Math.PI * 2);
+        ctx!.fill();
+
+        ctx!.globalAlpha = twinkle * fade * (f.near ? 0.95 : 0.72);
+        ctx!.beginPath();
+        ctx!.arc(x, y, f.r, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+      ctx!.globalAlpha = 1;
+    }
+
+    // só anima enquanto o hero está visível
+    let visible = true;
+    let frame = 0;
+    const loop = (ms: number) => {
+      draw(ms / 1000);
+      frame = visible ? requestAnimationFrame(loop) : 0;
+    };
+
+    new ResizeObserver(resize).observe(canvas);
+    if (!still) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !frame) frame = requestAnimationFrame(loop);
+      }).observe(canvas);
+    }
+  }
+</script>
+
+<style>
+  .sundust {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; /* fica atrás do header e do hero, junto do StarField */
+    pointer-events: none;
+  }
+
+  /* Mantém escondido durante a tela de loading da intro */
+  :global(html.planet-loading) .sundust {
+    opacity: 0;
+  }
+
+  /* Faz a mesma entrada suave da intro.css */
+  .sundust {
+    opacity: 1;
+    transition: opacity 1.5s ease;
+  }
+</style>
