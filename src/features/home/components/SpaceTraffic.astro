@@ -1,0 +1,217 @@
+---
+// Tráfego espacial do hero: OVNIs, foguetes, asteroides, pedras lunares e satélites.
+// Só decoração: não recebe cliques. Cada passagem sorteia rota, tamanho, cor e velocidade.
+---
+
+<div class="hero-traffic" data-traffic aria-hidden="true">
+  <template data-kind="ufo">
+    <div class="ship ufo">
+      <svg viewBox="0 0 64 40">
+        <path d="M20 20C20 2 44 2 44 20Z" fill="#a5f3fc" fill-opacity="0.6" />
+        <ellipse cx="32" cy="23" rx="30" ry="9" fill="#64748b" />
+        <ellipse cx="32" cy="21" rx="30" ry="6" fill="#cbd5e1" />
+        <path d="M18 30Q32 39 46 30Z" fill="#475569" />
+        <g class="lights" fill="var(--c)">
+          <circle cx="12" cy="25" r="2.5" />
+          <circle cx="25" cy="28" r="2.5" />
+          <circle cx="39" cy="28" r="2.5" />
+          <circle cx="52" cy="25" r="2.5" />
+        </g>
+      </svg>
+    </div>
+  </template>
+
+  <template data-kind="rocket">
+    <div class="ship rocket">
+      <!-- desenhado apontando para a direita; o script gira conforme a rota -->
+      <svg viewBox="0 0 72 32">
+        <g class="flame">
+          <path d="M18 10L0 16L18 22Z" fill="#fbbf24" />
+          <path d="M18 13L8 16L18 19Z" fill="#fff7ed" />
+        </g>
+        <path d="M22 11L14 2H28L36 9ZM22 21L14 30H28L36 23Z" fill="var(--c)" />
+        <path d="M18 9H48Q64 10 70 16Q64 22 48 23H18Z" fill="#e2e8f0" />
+        <path d="M54 10.5Q65 12 70 16Q65 20 54 21.5Z" fill="var(--c)" />
+        <circle cx="42" cy="16" r="4.5" fill="#0ea5e9" stroke="#475569" stroke-width="2" />
+      </svg>
+    </div>
+  </template>
+
+  <template data-kind="asteroid">
+    <div class="ship asteroid">
+      <svg viewBox="0 0 40 40">
+        <polygon data-shape fill="#78716c" stroke="#a8a29e" stroke-width="1.5" stroke-linejoin="round" />
+        <circle cx="15" cy="16" r="4" fill="#57534e" />
+        <circle cx="25" cy="24" r="3" fill="#57534e" />
+        <circle cx="24" cy="12" r="1.8" fill="#57534e" />
+      </svg>
+    </div>
+  </template>
+
+  <template data-kind="moonrock">
+    <div class="ship moonrock">
+      <svg viewBox="0 0 40 40">
+        <polygon data-shape fill="#cbd5e1" stroke="#f1f5f9" stroke-width="1" stroke-linejoin="round" />
+        <circle cx="16" cy="23" r="4.5" fill="#94a3b8" />
+        <circle cx="25" cy="15" r="3" fill="#94a3b8" />
+        <circle cx="17" cy="13" r="1.5" fill="#94a3b8" />
+      </svg>
+    </div>
+  </template>
+
+  <template data-kind="satellite">
+    <div class="ship satellite">
+      <svg viewBox="0 0 64 32">
+        <path d="M18 16H46M32 10V4" stroke="#94a3b8" stroke-width="2" />
+        <g fill="#1d4ed8" stroke="#93c5fd">
+          <path d="M2 9H20V23H2ZM44 9H62V23H44Z" />
+          <path d="M8 9V23M14 9V23M50 9V23M56 9V23" fill="none" />
+        </g>
+        <rect x="25" y="10" width="14" height="13" rx="2" fill="#d6b25e" />
+        <circle class="beacon" cx="32" cy="4" r="2.5" fill="var(--c)" />
+      </svg>
+    </div>
+  </template>
+</div>
+
+<script>
+  type Kind = "ufo" | "rocket" | "asteroid" | "moonrock" | "satellite";
+
+  // count: quantos ao mesmo tempo · size: largura (px) · time: duração da travessia (s)
+  // pause: intervalo antes de voltar (s) · É AQUI QUE SE AJUSTA O MOVIMENTO
+  const fleet = {
+    ufo:       { count: [3, 2], size: [26, 46], time: [9, 22],  pause: [1, 7] },
+    rocket:    { count: [5, 3], size: [28, 54], time: [5, 18],  pause: [0.3, 3] },
+    asteroid:  { count: [4, 2], size: [14, 38], time: [18, 40], pause: [1, 9] },
+    moonrock:  { count: [3, 2], size: [8, 20],  time: [16, 34], pause: [1, 8] },
+    satellite: { count: [2, 1], size: [32, 46], time: [26, 45], pause: [4, 14] },
+  };
+
+  const colors = ["#f472b6", "#22d3ee", "#8b5cf6", "#39ff14", "#fbbf24", "#f87171", "#fb923c", "#60a5fa"];
+
+  const rand = (min: number, max: number) => min + Math.random() * (max - min);
+  const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+
+  // contorno irregular, para cada pedra ter um formato
+  const rockShape = () =>
+    Array.from({ length: 9 }, (_, i) => {
+      const a = (i / 9) * Math.PI * 2;
+      const r = rand(13, 19);
+      return `${(20 + Math.cos(a) * r).toFixed(1)},${(20 + Math.sin(a) * r).toFixed(1)}`;
+    }).join(" ");
+
+  // ponto logo fora da tela, num dos 4 lados (0 topo, 1 direita, 2 baixo, 3 esquerda)
+  function edge(side: number, w: number, h: number) {
+    const m = 80;
+    if (side === 0) return { x: rand(0, w), y: -m };
+    if (side === 1) return { x: w + m, y: rand(0, h) };
+    if (side === 2) return { x: rand(0, w), y: h + m };
+    return { x: -m, y: rand(0, h) };
+  }
+
+  function fly(layer: HTMLElement, el: HTMLElement, kind: Kind, first: boolean) {
+    const { size, time, pause } = fleet[kind];
+    const w = layer.clientWidth;
+    const h = layer.clientHeight;
+    const small = w <= 820 ? 0.75 : 1;
+
+    el.style.width = `${rand(size[0], size[1]) * small}px`;
+    el.style.setProperty("--c", pick(colors));
+    el.querySelector("[data-shape]")?.setAttribute("points", rockShape());
+
+    const side = Math.floor(rand(0, 4));
+    const start = edge(side, w, h);
+    const end = edge((side + pick([1, 2, 2, 3])) % 4, w, h);
+    const move = (p: { x: number; y: number }, angle: number) =>
+      `translate(${p.x}px, ${p.y}px) rotate(${angle}deg)`;
+
+    let frames: Keyframe[];
+    if (kind === "ufo") {
+      // OVNI: ziguezague com paradas em pontos sorteados
+      const stops = Array.from({ length: Math.floor(rand(2, 5)) }, () => ({ x: rand(0, w), y: rand(0, h) }));
+      frames = [start, ...stops, end].map((p) => ({
+        transform: move(p, rand(-14, 14)),
+        easing: "ease-in-out",
+      }));
+    } else {
+      // os demais seguem em linha reta
+      const heading = (Math.atan2(end.y - start.y, end.x - start.x) * 180) / Math.PI;
+      let from = heading;
+      let to = heading;
+      if (kind === "asteroid" || kind === "moonrock") {
+        from = rand(0, 360);
+        to = from + pick([-1, 1]) * rand(180, 720); // giram enquanto passam
+      } else if (kind === "satellite") {
+        from = rand(-30, 30);
+        to = from + rand(-60, 60);
+      }
+      frames = [{ transform: move(start, from) }, { transform: move(end, to) }];
+    }
+
+    const duration = rand(time[0], time[1]) * 1000;
+    const animation = el.animate(frames, {
+      duration,
+      delay: first ? 0 : rand(pause[0], pause[1]) * 1000,
+      fill: "both",
+    });
+    // na primeira vez, alguns já começam no meio do caminho
+    if (first) animation.currentTime = rand(0, duration * 0.8);
+    animation.onfinish = () => fly(layer, el, kind, false);
+  }
+
+  const layer = document.querySelector<HTMLElement>("[data-traffic]");
+  if (layer && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const mobile = window.innerWidth <= 820 ? 1 : 0;
+    for (const kind of Object.keys(fleet) as Kind[]) {
+      const template = layer.querySelector<HTMLTemplateElement>(`template[data-kind="${kind}"]`)!;
+      for (let i = 0; i < fleet[kind].count[mobile]; i++) {
+        const el = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        layer.append(el);
+        fly(layer, el, kind, true);
+      }
+    }
+  }
+</script>
+
+<style>
+  .hero-traffic {
+    position: absolute;
+    inset: 0;
+    z-index: 1; /* acima do planeta, abaixo do texto (z-index 2) */
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ship {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* brilho discreto, só nas naves */
+  .ufo svg,
+  .rocket svg { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--c) 55%, transparent)); }
+
+  .asteroid { opacity: 0.85; }
+  .moonrock { opacity: 0.75; }
+
+  .lights circle,
+  .beacon { animation: blink 0.8s steps(1) infinite; }
+  .lights circle:nth-child(even) { animation-delay: -0.4s; }
+
+  .flame {
+    transform-box: fill-box;
+    transform-origin: right center;
+    animation: flame 0.15s steps(2) infinite alternate;
+  }
+
+  @keyframes blink { 50% { opacity: 0.2; } }
+  @keyframes flame { to { transform: scaleX(0.55); } }
+</style>
