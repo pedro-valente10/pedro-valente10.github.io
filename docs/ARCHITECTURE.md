@@ -4,7 +4,7 @@
 
 This document describes the software architecture, technical foundations, project organization, and architectural decisions behind the Personal Portfolio website.
 
-The project is designed as a static-first personal website intended to present professional experience, academic background, technical projects, personal interests, and original written content.
+The project is designed as a static-first personal website intended to present personal background, academic and professional information, technical projects, personal interests, and original written content. Its primary navigation is organized as a six-level progression, using a game-inspired concept to guide visitors through the website.
 
 The primary architectural goals are:
 
@@ -233,7 +233,6 @@ PERSONAL-PORTFOLIO/
 ├── public/
 │   ├── fonts/
 │   ├── icons/
-│   ├── cv/
 │   └── images/
 │
 ├── src/
@@ -247,10 +246,9 @@ PERSONAL-PORTFOLIO/
 │   ├── features/
 │   │   ├── home/
 │   │   ├── about/
-│   │   ├── resume/
 │   │   ├── portfolio/
 │   │   ├── writing/
-│   │   ├── toolbox/
+│   │   ├── lab/
 │   │   └── contact/
 │   │
 │   ├── content/
@@ -320,19 +318,39 @@ This distinction prevents unrelated functionality from accumulating in shared co
 
 Astro's file-based routing system is used.
 
+The primary navigation contains six pages, in a fixed progression order:
+
+| Level | Navigation label | Route | Purpose |
+|---:|---|---|---|
+| 1 | Home | `/` | Main introduction and entry point to the website. |
+| 2 | About | `/sobre` | Personal background and biography. |
+| 3 | Portfolio | `/portfolio` | Collection of projects and their individual detail pages. |
+| 4 | Writing | `/escrita` | Articles and original written content. |
+| 5 | Lab | `/laboratorio` | Interactive experiments, tools, and technical explorations. |
+| 6 | Contact | `/contato` | Contact information and social links; final navigation level. |
+
+The Home navigation item points to the root route (`/`), which is the main screen of the deployed website: <https://pedro-valente10.github.io/>.
+
+### 5.1 Level-Based Navigation Concept
+
+The website's primary pages are treated as levels in a game-inspired progression system. The level number follows the page's position in the navbar, from Home (Level 1) through Contact (Level 6). The navbar order is therefore part of the information architecture and should remain consistent with the table above.
+
+The level concept describes the visitor's navigation progression and presentation model; it does not imply that pages are locked, that users must complete previous pages, or that navigation access is restricted. Visitors should remain free to move directly between any navigation items.
+
+Nested content routes, such as `/portfolio/[slug]` and `/escrita/[slug]`, belong to their parent navigation section and do not introduce additional primary levels.
+
 The main routes are:
 
 | Route | Purpose |
 |---|---|
-| `/` | Homepage and main introduction. |
-| `/sobre` | Personal background and biography. |
-| `/curriculo` | Professional and academic resume. |
-| `/portfolio` | Project collection. |
-| `/portfolio/[slug]` | Individual project details. |
-| `/escrita` | Articles and original writing. |
-| `/escrita/[slug]` | Individual articles. |
-| `/laboratorio` | Interactive experiments and tools. |
-| `/contato` | Contact information and social links. |
+| `/` | Home — main introduction and Level 1. |
+| `/sobre` | About — personal background and biography; Level 2. |
+| `/portfolio` | Portfolio — project collection; Level 3. |
+| `/portfolio/[slug]` | Individual project details within the Portfolio section. |
+| `/escrita` | Writing — articles and original writing; Level 4. |
+| `/escrita/[slug]` | Individual articles within the Writing section. |
+| `/laboratorio` | Lab — interactive experiments and tools; Level 5. |
+| `/contato` | Contact — contact information and social links; Level 6. |
 
 Each page should focus on composing its sections rather than implementing their internal functionality.
 
@@ -355,7 +373,7 @@ Two approaches are used.
 The `src/data/` directory stores structured information such as:
 
 - Personal profile.
-- Professional experience.
+- Professional experience, when relevant to the About page or other portfolio content.
 - Academic background.
 - Technical skills.
 - Certifications.
