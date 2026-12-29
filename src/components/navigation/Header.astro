@@ -1,24 +1,28 @@
+
 ---
 import { navigation } from "../../data/navigation";
 
-// Caminho da página atual, para destacar o link certo.
 const path = Astro.url.pathname;
 ---
 
 <header class="header">
   <a class="brand" href="/">
-    {/* o favicon-animado.js troca os quadros desta imagem */}
     <img data-planet src="/icons/favicon.svg" alt="" width="36" height="36" />
     Pedro Valente
   </a>
 
+  {/* Navbar desktop */}
   <nav aria-label="Main">
-    <ul>
+    <ul class="desktop-list">
       {
-        navigation.map((item) => (
+        navigation.map((item, index) => (
           <li>
             {item.ready ? (
-              <a href={item.href} aria-current={(item.href === "/" ? path === "/" : path.startsWith(item.href)) ? "page" : undefined}>
+              <a
+                href={item.href}
+                aria-current={(item.href === "/" ? path === "/" : path.startsWith(item.href)) ? "page" : undefined}
+              >
+                <span class="nav-number">{index + 1}</span>
                 {item.label}
               </a>
             ) : (
@@ -30,15 +34,26 @@ const path = Astro.url.pathname;
     </ul>
   </nav>
 
-  {/* só aparece no celular */}
-  <button type="button" class="menu-open font-pixel" aria-haspopup="dialog" data-menu-open>Menu</button>
+  {/* Botão exclusivo para celular */}
+  <button
+    type="button"
+    class="menu-open font-pixel"
+    aria-haspopup="dialog"
+    data-menu-open
+  >
+    Menu
+  </button>
 
+  {/* Menu mobile */}
   <dialog class="menu" aria-label="Menu" data-menu>
-    {/* method="dialog" fecha o menu sem precisar de JavaScript */}
     <form method="dialog">
       <button class="menu-close" aria-label="Close menu">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3" />
+          <path
+            d="M5 5L19 19M19 5L5 19"
+            stroke="currentColor"
+            stroke-width="3"
+          />
         </svg>
       </button>
     </form>
@@ -46,10 +61,14 @@ const path = Astro.url.pathname;
     <nav aria-label="Main">
       <ul class="menu-list">
         {
-          navigation.map((item) => (
+          navigation.map((item, index) => (
             <li>
               {item.ready ? (
-                <a href={item.href} aria-current={(item.href === "/" ? path === "/" : path.startsWith(item.href)) ? "page" : undefined}>
+                <a
+                  href={item.href}
+                  aria-current={(item.href === "/" ? path === "/" : path.startsWith(item.href)) ? "page" : undefined}
+                >
+                  <span class="nav-level">Level {index + 1}</span>
                   {item.label}
                 </a>
               ) : (
@@ -65,26 +84,35 @@ const path = Astro.url.pathname;
 
 <script>
   const menu = document.querySelector<HTMLDialogElement>("[data-menu]");
+
   if (menu) {
-    document.querySelector("[data-menu-open]")?.addEventListener("click", () => menu.showModal());
+    document
+      .querySelector("[data-menu-open]")
+      ?.addEventListener("click", () => menu.showModal());
 
-    // fecha ao escolher uma página (para não reaparecer aberto no botão "voltar")
-    menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => menu.close()));
+    // Fecha ao escolher uma página.
+    menu.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => menu.close());
+    });
 
-    // fecha se a tela ficar larga (ex.: girar o aparelho)
-    matchMedia("(min-width: 721px)").addEventListener("change", (e) => e.matches && menu.close());
+    // Fecha se a tela ficar larga.
+    matchMedia("(min-width: 721px)").addEventListener("change", (e) => {
+      if (e.matches) menu.close();
+    });
   }
 </script>
 
 <style>
+  /* ---- estrutura geral ---- */
+
   .header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 16px;
     min-height: var(--header-height);
-    padding: 12px 24px;
+    padding: 16px 32px;
     border-bottom: var(--pixel) solid var(--color-border);
   }
 
@@ -97,31 +125,58 @@ const path = Astro.url.pathname;
     text-decoration: none;
   }
 
-  ul {
+  /* ---- navbar desktop ---- */
+
+  .desktop-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    align-items: center;
+    gap: 26px;
     padding: 0;
+    margin: 0;
     list-style: none;
-    font-size: var(--text-sm);
+    font-size: var(--text-base);
   }
 
-  nav a {
+  .header > nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     color: var(--color-text);
     text-decoration: none;
+    font-size: var(--text-base);
   }
 
-  nav a:hover,
-  nav a[aria-current="page"] {
+  .header > nav a:hover,
+  .header > nav a[aria-current="page"] {
     color: var(--color-primary);
   }
 
-  nav span {
+  .header > nav span:not(.nav-number) {
     color: var(--color-muted);
     opacity: 0.5;
   }
 
-  /* ---- menu do celular ---- */
+  /* Numeração desktop: amber / red */
+
+  .nav-number {
+    color: var(--color-amber);
+    font-size: 0.85em;
+    font-weight: bold;
+  }
+
+  .desktop-list li:nth-child(even) .nav-number {
+    color: var(--color-red);
+  }
+
+  /* Level fica oculto no computador */
+
+  .nav-level {
+    display: none;
+  }
+
+  /* ---- botão do menu mobile ---- */
+
   .menu-open {
     display: none;
     min-height: 44px;
@@ -130,6 +185,8 @@ const path = Astro.url.pathname;
     background: transparent;
     border: 2px solid currentColor;
   }
+
+  /* ---- menu mobile ---- */
 
   .menu {
     width: 100%;
@@ -158,25 +215,64 @@ const path = Astro.url.pathname;
   }
 
   .menu .menu-list {
+    display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    margin-top: 24px;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
     font-family: var(--font-heading);
     font-size: var(--text-lg);
+    text-align: left;
+  }
+
+  .menu-list li {
+    width: 100%;
   }
 
   .menu-list :is(a, span) {
     display: block;
-    padding: 10px 24px;
+    width: 100%;
+    padding: 10px 0;
+    text-align: left;
+    text-decoration: none;
   }
 
-  /* trava a rolagem da página enquanto o menu está aberto */
+  /* Level aparece somente no celular */
+
+  .menu-list .nav-level {
+    display: inline;
+    width: auto;
+    margin-right: 12px;
+    color: var(--color-amber);
+    font-size: 0.75em;
+  }
+
+  .menu-list li:nth-child(even) .nav-level {
+    color: var(--color-red);
+  }
+
+  /* Impede que o número desktop apareça no menu mobile */
+
+  .menu-list .nav-number {
+    display: none;
+  }
+
+  /* Trava a rolagem enquanto o menu está aberto */
+
   :global(html:has(dialog.menu[open])) {
     overflow: hidden;
   }
 
+  /* ---- responsividade ---- */
+
   @media (max-width: 720px) {
+    .header {
+      padding: 12px 24px;
+    }
+
     .header > nav {
       display: none;
     }
