@@ -132,22 +132,20 @@
 
 <style>
   .sundust {
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    height: 100%;
-    z-index: -1; /* fica atrás do header e do hero, junto do StarField */
+    /* Cobre exatamente a área inicial da tela (header + hero) */
+    height: max(calc(640px + var(--header-height)), 100svh);
+    z-index: -1;
     pointer-events: none;
+    opacity: 1;
+    transition: opacity 1.5s ease;
   }
 
   /* Mantém escondido durante a tela de loading da intro */
   :global(html.planet-loading) .sundust {
     opacity: 0;
-  }
-
-  /* Faz a mesma entrada suave da intro.css */
-  .sundust {
-    opacity: 1;
-    transition: opacity 1.5s ease;
   }
 </style>
