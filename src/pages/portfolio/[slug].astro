@@ -1,0 +1,55 @@
+
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import MainLayout from "../../layouts/mainLayout.astro";
+
+type RenderedContent = Awaited<ReturnType<typeof render>>;
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  Content: RenderedContent["Content"];
+}
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+
+  return Promise.all(
+    projects.map(async (project) => {
+      const { Content } = await render(project);
+
+      return {
+        params: { slug: project.id },
+        props: { project, Content },
+      };
+    }),
+  );
+}
+
+const { project, Content } = Astro.props;
+const { title, description, status } = project.data;
+
+const isInProgress = status === "in-progress";
+---
+
+<MainLayout
+  title={`${title} | Pedro Valente`}
+  description={description}
+>
+  <main>
+    {isInProgress ? (
+      <section>
+        <p>PROJECT STATUS: IN PROGRESS</p>
+        <h1>{title}</h1>
+        <p>This project is currently under development.</p>
+        <a href="/portfolio/">Back to portfolio</a>
+      </section>
+    ) : (
+      <article>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <Content />
+        <a href="/portfolio/">Back to portfolio</a>
+      </article>
+    )}
+  </main>
+</MainLayout>
