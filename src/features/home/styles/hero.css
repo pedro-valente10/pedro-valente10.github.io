@@ -137,19 +137,16 @@
 
 /* cor das fatias que "falham" */
 @keyframes glitch-color {
-  0% { color: var(--color-cyan); }
-  20% { color: var(--color-pink); }
-  40% { color: var(--color-green); }
-  60% { color: var(--color-amber); }
-  80% { color: var(--color-violet); }
+  0% { color: var(--color-white); }
+  50% { color: var(--color-white); }
 }
 
 /* brilho em volta das letras */
 @keyframes title-glow {
-  0% { text-shadow: 0 0 8px var(--color-cyan), 0 0 28px var(--color-violet), 5px 5px 0 #4c1d95; }
-  25% { text-shadow: 0 0 8px var(--color-pink), 0 0 28px var(--color-violet), 5px 5px 0 #831843; }
-  50% { text-shadow: 0 0 8px var(--color-green), 0 0 28px var(--color-cyan), 5px 5px 0 #14532d; }
-  75% { text-shadow: 0 0 8px var(--color-amber), 0 0 28px var(--color-pink), 5px 5px 0 #7c2d12; }
+  0% { text-shadow: 0 0 8px var(--color-cyan), 0 0 28px var(--color-cyan), 5px 5px 0 #4c1d95; }
+  25% { text-shadow: 0 0 8px var(--color-cyan), 0 0 28px var(--color-cyan), 5px 5px 0 #831843; }
+  50% { text-shadow: 0 0 8px var(--color-cyan), 0 0 28px var(--color-cyan), 5px 5px 0 #14532d; }
+  75% { text-shadow: 0 0 8px var(--color-cyan), 0 0 28px var(--color-cyan), 5px 5px 0 #7c2d12; }
 }
 
 /* cargos que se revezam */
@@ -303,6 +300,8 @@ html.warping .hero.ready .hero-content > * {
   .hero-hint { left: 0; right: 0; bottom: 6px; text-align: center; }
 
   .hero-kicker { font-size: 0.55rem; }
+
+  .hero-title { font-size: clamp(3.2rem, 3rem + 7.5vw, 10rem);}
 }
 
 @media (prefers-reduced-motion: reduce) {

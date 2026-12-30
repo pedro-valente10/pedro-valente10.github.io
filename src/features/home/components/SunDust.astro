@@ -69,7 +69,11 @@
       // luz solar flamejante: espremida no centro da lateral esquerda
       const pulse = 1 + Math.sin(t * 1.1) * 0.1;
       ctx!.save();
-      ctx!.translate(-20, h / 2);
+
+      const isMobile = w <= 820;
+      const glowY = isMobile ? h * 0.3 : h / 2; // 0.3 sobe para 30% da altura no celular
+      ctx!.translate(-20, glowY);
+      
       ctx!.scale(0.6, 0.5); // espreme contra a borda esquerda, alongando na vertical
       const radius = Math.max(w, h) * 0.65;
       const glow = ctx!.createRadialGradient(0, 0, 0, 0, 0, radius);
