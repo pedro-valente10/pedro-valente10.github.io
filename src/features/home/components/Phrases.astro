@@ -1,0 +1,117 @@
+---
+// Frases de efeito abaixo do hero: cada uma acende em neon conforme a rolagem.
+import { navigation } from "../../../data/navigation";
+
+// ---- ajustes: troque os textos e as cores aqui ----
+const phrases = [
+  { text: "I BUILD THINGS.", color: "var(--color-cyan)" },
+  { text: "THEN I TRY TO BREAK THEM.", color: "var(--color-pink)" },
+  { text: "READY FOR MY NEXT LEVEL.", color: "var(--color-green)" },
+];
+
+// O botão vira link sozinho quando a About estiver com `ready: true`.
+const about = navigation.find((item) => item.href === "/sobre/");
+---
+
+<section class="phrases" data-phrases aria-label="Highlights">
+  {
+    phrases.map((phrase) => (
+      <p class="phrase" style={`--c: ${phrase.color}`} data-phrase>
+        {phrase.text}
+      </p>
+    ))
+  }
+
+  <div class="phrases-end">
+    {
+      about?.ready ? (
+        <a class="continue" href={about.href}>▶ CONTINUE</a>
+      ) : (
+        <span class="continue soon">▶ CONTINUE · SOON</span>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>("[data-phrases]");
+
+  // Sem JavaScript ou com "reduzir movimento", as frases ficam sempre acesas.
+  if (section && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const items = section.querySelectorAll<HTMLElement>("[data-phrase]");
+    const LINE = 0.7; // acende quando o topo da frase passa de 70% da altura da tela
+
+    const update = () => {
+      // durante a abertura do planeta, nada acende
+      const loading = document.documentElement.classList.contains("planet-loading");
+      items.forEach((item) => {
+        const lit = !loading && item.getBoundingClientRect().top < innerHeight * LINE;
+        item.classList.toggle("lit", lit);
+      });
+    };
+
+    section.classList.add("armed");
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    update();
+  }
+</script>
+
+<style>
+  .phrases {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10svh clamp(20px, 6vw, 96px) 12svh;
+    text-align: center;
+  }
+
+  .phrase {
+    display: grid;
+    place-content: center;
+    min-height: 45svh;
+    max-width: 18ch;
+    font-family: var(--font-heading);
+    font-size: clamp(2.25rem, 1rem + 5.5vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
+    color: var(--color-white);
+    text-shadow: 0 0 8px var(--c), 0 0 28px var(--c);
+    transition: color 0.6s, text-shadow 0.6s, transform 0.6s;
+  }
+
+  /* apagada: ainda não chegou a vez dela */
+  .armed .phrase:not(.lit) {
+    color: var(--color-line);
+    text-shadow: none;
+    transform: translateY(16px);
+  }
+
+  .phrases-end {
+    margin-top: 6svh;
+  }
+
+  .continue {
+    display: inline-block;
+    padding: 16px 20px;
+    font-family: var(--font-pixel);
+    font-size: 0.65rem;
+    line-height: 1.8;
+    text-decoration: none;
+    color: var(--color-cyan);
+    border: var(--pixel) solid currentColor;
+    background: rgb(5 6 10 / 0.7);
+    box-shadow: 0 0 16px currentColor, 6px 6px 0 #4c1d95;
+  }
+
+  a.continue:hover {
+    color: var(--color-white);
+    transform: translate(-2px, -2px);
+  }
+
+  .continue.soon {
+    color: var(--color-muted);
+    box-shadow: none;
+  }
+</style>

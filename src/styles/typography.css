@@ -10,6 +10,9 @@
   --font-heading: "Pixelify Sans Variable", "Pixelify Sans", "Courier New", monospace;
   --font-body: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
   --font-pixel: "Press Start 2P", "Courier New", monospace;
+  --font-dos: "Modern DOS 8x8", "Courier New", monospace;
+  --font-outer-space: "Outer Space", "Courier New", monospace;
+  --font-space-craft: "Space Craft", "Courier New", monospace;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -17,6 +20,30 @@
   --text-lg: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
   --text-xl: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
   --text-2xl: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+}
+
+@font-face {
+  font-family: "Modern DOS 8x8";
+  src: url("/fonts/ModernDOS8x8.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Outer Space";
+  src: url("/fonts/OuterSpace.ttf") format("truetype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Craft";
+  src: url("/fonts/SPACECRAFT.ttf") format("truetype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
 }
 
 body {

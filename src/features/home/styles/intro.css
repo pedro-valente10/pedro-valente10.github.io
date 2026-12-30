@@ -3,7 +3,7 @@
 .space,
 .header,
 .footer,
-.hero-floor,
+.floor-grid,
 .hero-wires,
 .hero-hint {
   opacity: 1;
@@ -14,7 +14,7 @@ html.planet-loading :is(
   .space,
   .header,
   .footer,
-  .hero-floor,
+  .floor-grid,
   .hero-wires,
   .hero-hint
 ) {
@@ -25,7 +25,7 @@ html.planet-loading :is(
   .space,
   .header,
   .footer,
-  .hero-floor,
+  .floor-grid,
   .hero-wires,
   .hero-hint {
     transition: none;

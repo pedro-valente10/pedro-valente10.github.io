@@ -1,0 +1,118 @@
+---
+// Grade arcade: nasce em perspectiva no fim do Hero, endireita e vira uma grade
+// plana na tela seguinte. É um canvas só, por isso não há emenda entre 3D e 2D.
+// Use logo depois do <Hero />.
+---
+
+<div class="floor-grid" aria-hidden="true">
+  <canvas data-floor-grid></canvas>
+</div>
+
+<style>
+  .floor-grid {
+    --floor: 16svh; /* quanto a grade sobe para dentro do Hero */
+    position: relative;
+    z-index: -1;
+    height: 0;
+    pointer-events: none;
+  }
+
+  canvas {
+    position: absolute;
+    top: calc(-1 * var(--floor));
+    left: 0;
+    width: 100%;
+    height: calc(var(--floor) + 100svh); /* Hero + uma tela inteira */
+    opacity: 0.6;
+    /* aparece no horizonte e se apaga no meio da tela seguinte */
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--floor), #000 calc(var(--floor) + 30svh), transparent calc(var(--floor) + 75svh));
+    mask-image: linear-gradient(transparent, #000 var(--floor), #000 calc(var(--floor) + 30svh), transparent calc(var(--floor) + 75svh));
+  }
+</style>
+
+<script>
+  // ---- ajustes ----
+  const CELL = 64; // tamanho do quadrado na parte plana, em px
+  const FAR = 0.3; // escala no horizonte (menor = perspectiva mais forte)
+  const BEND = 0.25; // até onde a grade termina de endireitar (fração da tela abaixo do Hero)
+  const SECONDS = 1.6; // tempo para uma linha andar um quadrado
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-floor-grid]");
+  const ctx = canvas?.getContext("2d");
+
+  if (canvas && ctx) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let w = 0;
+    let h = 0;
+    let bend = 0; // y (no canvas) onde a grade fica plana
+    let columns = new Path2D();
+    let rows: number[] = []; // rows[y] = quantas linhas horizontais cabem de 0 até y
+    let frame = 0;
+    let visible = true;
+
+    /** Escala da grade na altura y. Chega em 1 com inclinação zero: não há quina. */
+    const scale = (y: number) => {
+      const t = Math.min(1, y / bend);
+      return 1 - (1 - FAR) * (1 - t) ** 2;
+    };
+
+    function resize() {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      w = canvas!.clientWidth;
+      h = canvas!.clientHeight;
+      canvas!.width = w * ratio;
+      canvas!.height = h * ratio;
+      ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const screen = document.documentElement.clientHeight;
+      const floor = -canvas!.offsetTop;
+      bend = floor + screen * BEND;
+
+      // linhas verticais: abrem como um chão visto em perspectiva e depois seguem retas
+      columns = new Path2D();
+      const count = Math.ceil(w / 2 / (CELL * FAR));
+      for (let k = -count; k <= count; k++) {
+        const x = (y: number) => w / 2 + (k + 0.5) * CELL * scale(y);
+        columns.moveTo(x(0), 0);
+        for (let y = 6; y < bend; y += 6) columns.lineTo(x(y), y);
+        columns.lineTo(x(bend), bend);
+        columns.lineTo(x(bend), h);
+      }
+
+      // linhas horizontais: mais juntas perto do horizonte
+      rows = [0];
+      for (let y = 1; y <= Math.ceil(h); y++) rows.push(rows[y - 1] + 1 / (CELL * scale(y) ** 2));
+      draw(0);
+    }
+
+    function draw(ms: number) {
+      ctx!.clearRect(0, 0, w, h);
+      ctx!.lineWidth = 2;
+      ctx!.strokeStyle = "rgb(139 92 246 / 0.55)";
+      ctx!.stroke(columns);
+
+      ctx!.fillStyle = "rgb(244 114 182 / 0.55)";
+      let next = still ? 0 : (ms / 1000 / SECONDS) % 1;
+      for (let y = 1; y < rows.length; y++) {
+        if (rows[y] < next) continue;
+        // posição fracionária, para a linha deslizar sem tremer
+        const exact = y - (rows[y] - next) / (rows[y] - rows[y - 1]);
+        ctx!.fillRect(0, exact, w, 2);
+        next += 1;
+      }
+    }
+
+    const loop = (ms: number) => {
+      draw(ms);
+      frame = visible ? requestAnimationFrame(loop) : 0;
+    };
+
+    new ResizeObserver(resize).observe(canvas);
+    if (!still) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !frame) frame = requestAnimationFrame(loop);
+      }).observe(canvas);
+    }
+  }
+</script>
