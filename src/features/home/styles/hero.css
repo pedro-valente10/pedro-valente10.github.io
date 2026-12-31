@@ -286,7 +286,15 @@ html.warping .hero.ready .hero-content > * {
 @media (max-width: 820px) {
   /* o espaço de baixo é reservado para o planeta; planet.ts usa o mesmo valor */
   .hero-content { align-content: start; padding-bottom: min(80vw, 400px); }
-  .hero-hint { left: 0; right: 0; bottom: 24px; text-align: center; }
+  
+  /* Diminua o valor de bottom (ex: de 24px para 8px ou 10px) */
+  .hero-hint { 
+    left: 0; 
+    right: 0; 
+    bottom: 4px; /* ou 10px, 0.5rem, etc. */
+    text-align: center; 
+    font-size: 0.45rem;
+  }
 
   .hero-kicker { font-size: 0.55rem; }
   .hero-title { font-size: clamp(2.5rem, 1.5rem + 5.5vw, 8rem);}
