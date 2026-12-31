@@ -1,5 +1,5 @@
 /** Planeta transparente em canvas 2D, com intro, órbitas e rotas de luz. */
-import { LAND } from "../data/land";
+import { isLand } from "../data/land";
 
 type Vec = [number, number, number];
 type LatLon = [number, number];
@@ -29,16 +29,6 @@ const toVec = ([lat, lon]: LatLon): Vec => [
   Math.cos(lat * RAD) * Math.cos(lon * RAD),
 ];
 
-function inside(lon: number, lat: number, poly: [number, number][]): boolean {
-  let hit = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i];
-    const [xj, yj] = poly[j];
-    if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
-}
-
 /** Distribui pontos por igual na esfera (espiral de Fibonacci). */
 function landDots() {
   const golden = Math.PI * (3 - Math.sqrt(5));
@@ -47,7 +37,7 @@ function landDots() {
     const y = 1 - ((i + 0.5) / SAMPLES) * 2;
     const lat = Math.asin(y) / RAD;
     const lon = (((i * golden) / RAD) % 360) - 180;
-    if (LAND.some((poly) => inside(lon, lat, poly))) {
+    if (isLand(lon, lat)) {
       dots.push({ v: toVec([lat, lon]), scatter: Math.random() });
     }
   }
