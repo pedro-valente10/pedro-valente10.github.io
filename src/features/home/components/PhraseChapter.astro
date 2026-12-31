@@ -1,0 +1,145 @@
+---
+// Um bloco: texto de um lado, o componente (slot) do outro, enfeites em volta do texto.
+import ArcadeDecor from "./ArcadeDecor.astro";
+
+interface Props {
+  title: string;
+  subtitle: string;
+  description: string;
+  color: string;
+  flip?: boolean; // true = componente à esquerda em telas largas
+}
+
+const { title, subtitle, description, color, flip = false } = Astro.props;
+---
+
+<article class:list={["chapter", { flip }]} style={`--c: ${color}`} data-phrase>
+  <div class="copy">
+    <ArcadeDecor />
+    <h2>{title}</h2>
+    <p class="subtitle">{subtitle}</p>
+    <p class="description">{description}</p>
+  </div>
+
+  <div class="stage">
+    <slot>
+      <p class="empty">INSERT COMPONENT</p>
+    </slot>
+  </div>
+</article>
+
+<style>
+  .chapter {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    align-items: center;
+    width: 100%;
+    max-width: 1280px;
+    min-height: 100svh;
+    padding: 48px clamp(16px, 5vw, 72px);
+  }
+
+  /* luz colorida do setor */
+  .chapter::before {
+    content: "";
+    position: absolute;
+    inset: 0 -20vw;
+    z-index: -1;
+    background:
+      radial-gradient(40% 45% at 30% 45%, color-mix(in srgb, var(--c) 16%, transparent), transparent),
+      radial-gradient(35% 40% at 75% 60%, rgb(139 92 246 / 0.16), transparent);
+  }
+
+  .copy {
+    position: relative;
+    justify-self: center;
+    max-width: 34rem;
+    padding: 88px 8px;
+  }
+
+  h2 {
+    position: relative;
+    margin: 0;
+    font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.25rem);
+    font-weight: 700;
+    color: var(--color-white);
+    /* neon com sombra em degraus, como letreiro de fliperama */
+    text-shadow:
+      0 0 10px var(--c),
+      0 0 34px var(--c),
+      4px 4px 0 #4c1d95,
+      8px 8px 0 rgb(244 114 182 / 0.45);
+  }
+
+  .subtitle {
+    position: relative;
+    display: inline-block;
+    margin: 28px 0 0;
+    padding: 12px 16px;
+    font-family: var(--font-pixel);
+    font-size: clamp(0.65rem, 0.5rem + 0.5vw, 0.85rem);
+    line-height: 1.8;
+    color: var(--c);
+    border: 2px solid var(--c);
+    border-radius: 999px;
+    box-shadow: 0 0 12px var(--c), inset 0 0 12px var(--c);
+    text-shadow: 0 0 8px var(--c);
+    rotate: -2deg;
+  }
+
+  /* caixa de diálogo de videogame */
+  .description {
+    position: relative;
+    margin: 32px 0 0;
+    padding: 20px 22px;
+    line-height: 1.7;
+    color: var(--color-white);
+    background: rgb(15 21 48 / 0.9);
+    border: var(--pixel) solid var(--color-white);
+    box-shadow:
+      0 0 0 var(--pixel) var(--color-black),
+      0 0 0 calc(var(--pixel) * 2) var(--c),
+      10px 14px 0 rgb(76 29 149 / 0.8);
+  }
+
+  .stage {
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+  }
+
+  .empty {
+    display: grid;
+    place-content: center;
+    width: min(100%, 420px);
+    aspect-ratio: 3 / 4;
+    font-family: var(--font-pixel);
+    font-size: 0.65rem;
+    color: var(--c);
+    border: var(--pixel) dashed var(--c);
+    opacity: 0.5;
+  }
+
+  @media (min-width: 900px) {
+    .chapter {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .flip .copy {
+      order: 2;
+    }
+  }
+
+  /* apagado até a rolagem chegar (a classe "armed" vem do Phrases.astro) */
+  h2,
+  .subtitle,
+  .description {
+    transition: opacity 0.6s, filter 0.6s;
+  }
+
+  :global(.armed) .chapter:not(.lit) :is(h2, .subtitle, .description) {
+    opacity: 0.2;
+    filter: grayscale(1);
+  }
+</style>

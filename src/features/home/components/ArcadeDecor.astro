@@ -1,0 +1,108 @@
+---
+// Enfeites de fliperama em pixel art ao redor do texto. Cada "#" é um pixel.
+const sprites = {
+  alien: ["..#....#..", "...#..#...", "..######..", ".##.##.##.", "##########", "#.######.#", "#.#....#.#", "...#..#..."],
+  heart: [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."],
+  star: ["...#...", "...#...", ".#####.", "#######", ".#####.", "...#...", "...#..."],
+  coin: ["..####..", ".#....#.", "#..##..#", "#..##..#", "#..##..#", "#..##..#", ".#....#.", "..####.."],
+  stick: [".###.", "#####", "#####", ".###.", "..#..", "..#..", "#####", "#####"],
+  bolt: ["...##", "..##.", ".##..", "#####", "..##.", ".##..", "##..."],
+};
+
+const items = [
+  { sprite: "alien", color: "var(--color-green)", pos: "top: 8px; left: 0", size: 56 },
+  { sprite: "coin", color: "var(--color-amber)", pos: "top: 20px; left: 45%", size: 34, spin: true },
+  { sprite: "star", color: "var(--color-white)", pos: "top: 0; right: 20%", size: 22 },
+  { sprite: "heart", color: "var(--color-pink)", pos: "top: 36px; right: 0", size: 36 },
+  { sprite: "stick", color: "var(--color-violet)", pos: "bottom: 8px; left: 4%", size: 34 },
+  { sprite: "bolt", color: "var(--color-amber)", pos: "bottom: 24px; left: 42%", size: 24 },
+  { sprite: "alien", color: "var(--color-cyan)", pos: "bottom: 0; right: 2%", size: 44 },
+] as const;
+---
+
+<div class="decor" aria-hidden="true">
+  {
+    items.map((item, i) => {
+      const rows = sprites[item.sprite];
+      const d = rows
+        .flatMap((row, y) => [...row].map((p, x) => (p === "#" ? `M${x} ${y}h1v1h-1z` : "")))
+        .join("");
+      return (
+        <svg
+          class:list={{ spin: "spin" in item }}
+          viewBox={`0 0 ${rows[0].length} ${rows.length}`}
+          style={`${item.pos}; width: ${item.size}px; color: ${item.color}; animation-delay: ${-i * 0.7}s`}
+          shape-rendering="crispEdges"
+        >
+          <path d={d} fill="currentColor" />
+        </svg>
+      );
+    })
+  }
+  <span class="insert">INSERT COIN</span>
+  <span class="score">HI-SCORE 999999</span>
+</div>
+
+<style>
+  .decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  svg {
+    position: absolute;
+    filter: drop-shadow(0 0 6px currentColor);
+    animation: float 3s steps(4) infinite alternate;
+  }
+
+  svg.spin {
+    animation: spin 1.6s steps(8) infinite;
+  }
+
+  span {
+    position: absolute;
+    font-family: var(--font-pixel);
+    font-size: 0.5rem;
+    line-height: 1.8;
+  }
+
+  .insert {
+    top: 62px;
+    left: 18%;
+    color: var(--color-amber);
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  .score {
+    right: 24%;
+    bottom: 4px;
+    color: var(--color-pink);
+  }
+
+  @keyframes float {
+    to {
+      translate: 0 -10px;
+    }
+  }
+
+  @keyframes spin {
+    50% {
+      transform: scaleX(0.15);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg,
+    svg.spin,
+    .insert {
+      animation: none;
+    }
+  }
+</style>

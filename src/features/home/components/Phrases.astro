@@ -1,26 +1,24 @@
 ---
-// Frases de efeito abaixo do hero: cada uma acende em neon conforme a rolagem.
+// Três frases sobre mim. Cada uma fica presa a um componente próprio.
+import PhraseChapter from "./PhraseChapter.astro";
+import ArcadeMachine from "./ArcadeMachine.astro";
 import { navigation } from "../../../data/navigation";
-
-// ---- ajustes: troque os textos e as cores aqui ----
-const phrases = [
-  { text: "I BUILD THINGS.", color: "var(--color-cyan)" },
-  { text: "THEN I TRY TO BREAK THEM.", color: "var(--color-pink)" },
-  { text: "READY FOR MY NEXT LEVEL.", color: "var(--color-green)" },
-];
 
 // O botão vira link sozinho quando a About estiver com `ready: true`.
 const about = navigation.find((item) => item.href === "/sobre/");
 ---
 
-<section class="phrases" data-phrases aria-label="Highlights">
-  {
-    phrases.map((phrase) => (
-      <p class="phrase" style={`--c: ${phrase.color}`} data-phrase>
-        {phrase.text}
-      </p>
-    ))
-  }
+<section class="phrases" data-phrases aria-label="About me">
+  <PhraseChapter
+    title="I learned to enjoy the process"
+    subtitle="not only the results"
+    description="The finish line is nice, but the laps are where I learn. Reading, testing, breaking things and fixing them until I understand why they work: that is the part I came to enjoy."
+    color="var(--color-cyan)"
+  >
+    <ArcadeMachine />
+  </PhraseChapter>
+
+  <!-- Para pôr seu componente, escreva-o entre as tags, como acima. -->
 
   <div class="phrases-end">
     {
@@ -39,7 +37,7 @@ const about = navigation.find((item) => item.href === "/sobre/");
   // Sem JavaScript ou com "reduzir movimento", as frases ficam sempre acesas.
   if (section && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const items = section.querySelectorAll<HTMLElement>("[data-phrase]");
-    const LINE = 0.7; // acende quando o topo da frase passa de 70% da altura da tela
+    const LINE = 0.7; // acende quando o topo do bloco passa de 70% da altura da tela
 
     const update = () => {
       // durante a abertura do planeta, nada acende
@@ -62,30 +60,8 @@ const about = navigation.find((item) => item.href === "/sobre/");
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10svh clamp(20px, 6vw, 96px) 12svh;
-    text-align: center;
-  }
-
-  .phrase {
-    display: grid;
-    place-content: center;
-    min-height: 45svh;
-    max-width: 18ch;
-    font-family: var(--font-heading);
-    font-size: clamp(2.25rem, 1rem + 5.5vw, 5.5rem);
-    font-weight: 700;
-    line-height: 1.1;
-    text-wrap: balance;
-    color: var(--color-white);
-    text-shadow: 0 0 8px var(--c), 0 0 28px var(--c);
-    transition: color 0.6s, text-shadow 0.6s, transform 0.6s;
-  }
-
-  /* apagada: ainda não chegou a vez dela */
-  .armed .phrase:not(.lit) {
-    color: var(--color-line);
-    text-shadow: none;
-    transform: translateY(16px);
+    padding: 6svh 0 12svh;
+    overflow: clip;
   }
 
   .phrases-end {

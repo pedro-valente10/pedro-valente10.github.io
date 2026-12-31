@@ -1,0 +1,206 @@
+---
+// Pista espacial ao lado de "I BUILD THINGS.": linha de chegada e navezinhas competindo.
+import { point, halfWidth } from "../scripts/track";
+
+// Linha que acompanha a pista. side: -1 = borda esquerda, 0 = centro, 1 = borda direita
+const line = (side: number) =>
+  Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40;
+    const [x, y] = point(t, side);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
+const left = line(-1);
+const right = line(1);
+const road = [...left, ...right.slice().reverse()].join(" ");
+
+// Linha de chegada quadriculada (2 fileiras x 8 colunas)
+const FINISH = 0.42; // 0 = perto, 1 = horizonte
+const DEPTH = 0.035;
+const squares = [0, 1].flatMap((row) =>
+  Array.from({ length: 8 }, (_, col) => {
+    const t1 = FINISH + row * DEPTH;
+    const t2 = t1 + DEPTH;
+    const a = -1 + col / 4;
+    const b = a + 0.25;
+    return {
+      points: [point(t1, a), point(t1, b), point(t2, b), point(t2, a)].join(" "),
+      white: (row + col) % 2 === 0,
+    };
+  }),
+);
+
+// Pórtico da chegada
+const [lx, ly] = point(FINISH, -1.08);
+const [rx, ry] = point(FINISH, 1.08);
+const top = Math.min(ly, ry) - halfWidth(FINISH) * 0.9;
+
+const ships = ["var(--color-amber)", "var(--color-pink)", "var(--color-green)", "var(--color-violet)"];
+---
+
+<svg class="track" viewBox="0 0 420 345" aria-hidden="true" data-track>
+  <!-- anel suspenso ao fundo -->
+  <path class="ring" d="M180 -10 C 150 70, 290 105, 420 45" />
+
+  <polygon class="road" points={road} />
+  <polyline class="edge" points={left.join(" ")} />
+  <polyline class="edge" points={right.join(" ")} />
+  <polyline class="lane cyan" points={line(-0.4).join(" ")} />
+  <polyline class="lane amber" points={line(0.4).join(" ")} />
+
+  {squares.map((s) => <polygon points={s.points} fill={s.white ? "var(--color-white)" : "var(--color-black)"} />)}
+
+  <path class="gate" d={`M${lx} ${ly} V${top} H${rx} V${ry}`} />
+  <text class="label" x={(lx + rx) / 2} y={top - 7}>FINISH</text>
+
+  <g data-ships>
+    {ships.map((color) => (
+      <g class="ship" style={`--c: ${color}`} data-ship>
+        <ellipse class="glow" cx="0" cy="3" rx="26" ry="7" />
+        <path class="body" d="M0 -18 L10 -4 L24 4 L8 6 L0 2 L-8 6 L-24 4 L-10 -4 Z" />
+        <path class="cockpit" d="M0 -12 L5 -3 H-5 Z" />
+        <circle class="engine" cx="-9" cy="5" r="3.5" />
+        <circle class="engine" cx="9" cy="5" r="3.5" />
+      </g>
+    ))}
+  </g>
+</svg>
+
+<script>
+  import { point, halfWidth } from "../scripts/track";
+
+  const track = document.querySelector<SVGSVGElement>("[data-track]");
+
+  if (track) {
+    const layer = track.querySelector<SVGGElement>("[data-ships]")!;
+
+    // ---- ajustes: raia, velocidade e posição inicial de cada nave ----
+    const ships = [...track.querySelectorAll<SVGGElement>("[data-ship]")].map((el, i) => ({
+      el,
+      side: [-0.65, 0.15, 0.65, -0.2][i],
+      speed: [0.15, 0.17, 0.14, 0.16][i],
+      start: [0.3, 0.1, 0.55, 0.75][i],
+      t: 0,
+    }));
+
+    const draw = (seconds: number) => {
+      ships.forEach((ship, i) => {
+        // o seno faz as naves acelerarem e se ultrapassarem
+        const wobble = Math.sin(seconds * 1.3 + i * 2) * 0.04;
+        ship.t = (ship.start + seconds * ship.speed + wobble + 1) % 1;
+        const [x, y] = point(ship.t, ship.side);
+        const scale = halfWidth(ship.t) / 120;
+        // some suavemente no horizonte e reaparece na frente
+        const opacity = Math.min(1, ship.t / 0.08, (1 - ship.t) / 0.15);
+        ship.el.setAttribute("transform", `translate(${x} ${y - 8 * scale}) scale(${scale})`);
+        ship.el.style.opacity = String(Math.max(0, opacity));
+      });
+      // as naves mais distantes ficam atrás das mais próximas
+      [...ships].sort((a, b) => b.t - a.t).forEach((ship) => layer.append(ship.el));
+    };
+
+    draw(0);
+
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let frame = 0;
+      const loop = (ms: number) => {
+        draw(ms / 1000);
+        frame = requestAnimationFrame(loop);
+      };
+      // só anima enquanto a pista está na tela
+      new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+      }).observe(track);
+    }
+  }
+</script>
+
+<style>
+  .track {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    /* a pista se dissolve nas bordas, sem cortar em um retângulo */
+    mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
+    transition: opacity 0.6s;
+  }
+
+  .ring {
+    fill: none;
+    stroke: var(--color-line);
+    stroke-width: 18;
+  }
+
+  .road {
+    fill: var(--color-navy);
+  }
+
+  .edge,
+  .lane,
+  .gate {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  .edge {
+    stroke: var(--color-violet);
+    filter: drop-shadow(0 0 5px var(--color-violet));
+  }
+
+  .lane {
+    stroke-dasharray: 18 12;
+    animation: flow 0.8s linear infinite;
+  }
+
+  .cyan {
+    stroke: var(--color-cyan);
+  }
+
+  .amber {
+    stroke: var(--color-amber);
+  }
+
+  /* as faixas correm na direção da câmera, dando sensação de velocidade */
+  @keyframes flow {
+    to {
+      stroke-dashoffset: 30;
+    }
+  }
+
+  .gate {
+    stroke: var(--color-cyan);
+    filter: drop-shadow(0 0 6px var(--color-cyan));
+  }
+
+  .label {
+    fill: var(--color-white);
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    text-anchor: middle;
+  }
+
+  .body {
+    fill: var(--c);
+  }
+
+  .cockpit {
+    fill: var(--color-white);
+  }
+
+  .engine {
+    fill: var(--color-white);
+    filter: drop-shadow(0 0 5px var(--color-cyan));
+  }
+
+  .glow {
+    fill: var(--color-cyan);
+    opacity: 0.25;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lane {
+      animation: none;
+    }
+  }
+</style>
